@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      # Structure: manifests, agent frontmatter, protocol sections, the roster
+      # held in build-floor.mjs / pipeline-floor.html / agents, retired names.
+      - run: node scripts/validate.mjs
+      # Behaviour: build-floor.mjs driven over fixture workspaces.
+      - run: node --test
