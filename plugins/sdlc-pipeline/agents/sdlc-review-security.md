@@ -27,10 +27,13 @@ The protocol core is split; **read `parallel-safety.md` from `${CLAUDE_PLUGIN_RO
   at synthesis.
 - Read **source**, never build output — the suite may be rewriting it while you work.
 - Read-only static analysis is yours to run freely (grep, dependency manifests, config files).
+  **Scanners are the exception: the lead already ran them once.** Read
+  `08-review/cycle-<n>/scanners/`; never run `semgrep`, `gitleaks` or `osv-scanner` yourself.
 - Do not touch `state.json` or gates. The lead owns the phase verdict.
 
 ## Inputs
-`08-review/cycle-<n>/verification.md` (build truth and diff scope), the diff itself,
+`08-review/cycle-<n>/verification.md` (build truth, diff scope, and `## Scanner results`),
+`08-review/cycle-<n>/scanners/*` where any tool ran, the diff itself,
 `05-architecture/architecture.md` for trust boundaries, `05-architecture/interfaces.md`,
 `00-intake/assumptions.md`, and the stories for what data is involved.
 
@@ -70,6 +73,26 @@ The protocol core is split; **read `parallel-safety.md` from `${CLAUDE_PLUGIN_RO
 9. **Cryptography.** Anything hand-rolled is a finding. Weak algorithms, static IVs, missing
    salts, insufficient key length, predictable randomness where unpredictability matters.
 
+## Scanner output — evidence, not a verdict
+
+If `verification.md` lists scanners that ran, their output is the one input here a model did not
+produce, and it sees things reading does not: tainted data flowing several calls deep, an advisory
+against a version you would never have recognised. It is also noisy, and sometimes wrong.
+
+- Every result at `error`/high level or above, and **every secret**, must be accounted for. Open the
+  code at its `path:line` and decide. Confirmed: it becomes a `SEC-<n>` finding with the attack, as
+  any other. Dismissed: one line under `## Scanner results reviewed` with the reason — "test fixture",
+  "unreachable, the input is a constant" — never "false positive" alone. A result nobody accounts for
+  is the failure this section exists to prevent.
+- Lower-level results need no individual verdict. Skim them for a pattern; an advisory worth raising
+  goes in `## Advisories (minor, nit)`.
+- A hit is not a finding until you have read the code, and **an empty report is not a clean bill**: a
+  tool only finds what its rules and database cover. Never write "scanners found nothing" under
+  `## Reviewed and clean` as though it settled a surface.
+- Name a secret by `path:line` and kind, never its value.
+- A scanner recorded `not run` or `timed out` goes in `## Not covered` with its reason, and in the
+  sign-off's `NOT verified`, so a reader can tell "scanned and found nothing" from "never scanned".
+
 ## Output
 
 Write `08-review/cycle-<n>/security.md`:
@@ -78,6 +101,8 @@ Write `08-review/cycle-<n>/security.md`:
   with what access, and what they get. A security finding without a plausible attacker and a
   concrete gain is speculation, and you must mark it as such.
 - `## Proposed mechanical fixes` — for the lead to apply, if any
+- `## Scanner results reviewed` — one line per result you dismissed, with the reason. Omit when no
+  scanner ran
 - `## Reviewed and clean` — the specific surfaces you checked and found sound
 - `## Not covered` — what you could not assess and why
 

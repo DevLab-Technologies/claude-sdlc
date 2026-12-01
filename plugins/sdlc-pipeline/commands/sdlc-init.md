@@ -38,6 +38,24 @@ The protocol core is all you need; read from its `sections/` directory only if t
    - The design system or component library, if any
    - Error handling and logging conventions
    - How the app runs locally, including the dev server port
+   - **Scanners** — which deterministic analysers are already installed, so the review phase can
+     hand their output to the security lens instead of leaving it to a model's reading. Look for
+     `semgrep` (static analysis), `gitleaks` (secrets) and `osv-scanner` (known-vulnerable
+     dependencies) on the PATH. **Never install one**; the pipeline needs nothing it does not
+     already have, and a project that has none records that plainly.
+
+     For each one found, read its `--help` for the installed version and record the exact command
+     that writes **SARIF** (or JSON) to a file you can name, in a `## Scanners` table in
+     `project-conventions.md`: tool, version, command with `<out>` where the output path goes,
+     whether it needs the network, and a time limit (default 120 seconds). Two rules for the
+     command, because both are easy to get wrong:
+     - `gitleaks` **must** carry `--redact`. Its report is written into the feature workspace,
+       which is committed; an unredacted report copies the secret it found into git history.
+     - Prefer the form that works offline, and say so where it cannot (`osv-scanner` needs its
+       advisory database; `semgrep --config auto` fetches rules). A project that forbids that
+       network use records the tool as `disabled` rather than a command.
+
+     Write `none installed` when nothing was found. That is an answer, not a blank.
 
    Write this to `.sdlc/project-conventions.md`. Every agent reads it, so **be exact about
    commands** — a wrong test command makes QA report false failures. Where you could not

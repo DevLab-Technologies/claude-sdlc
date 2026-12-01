@@ -58,7 +58,7 @@ state.json  brief.md
 06-test-plan/   plan.md review.md assignments.md
 07-implementation/ TASK-001.md handoff.md
 08-review/      cycle-<n>/{verification,correctness,security,performance,tests,compliance}.md
-                cycle-<n>/review-summary.md
+                cycle-<n>/review-summary.md  cycle-<n>/scanners/<tool>.sarif
 09-qa/          cycle-<n>/{functional-qa,ui-qa,exploratory}.md
 10-release/     traceability.md cycle-<n>-decision.md release-notes.md
 11-investigations/ INV-001.md

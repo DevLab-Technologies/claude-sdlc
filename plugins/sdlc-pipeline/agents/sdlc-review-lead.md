@@ -48,6 +48,27 @@ that section when it re-runs.
 **If the build or type check fails, stop and say so.** Nobody reviews code that does not compile,
 and this is the only thing the fan-out waits on.
 
+**Scanners.** If `.sdlc/project-conventions.md` has a `## Scanners` table, run each listed tool
+**once**, here, so the lenses read one result instead of five agents racing the same tool. After the
+build, never before it: a tool pointed at code that does not compile reports on a state nobody will
+ship.
+
+- Run the recorded command verbatim, with its output going to
+  `08-review/cycle-<n>/scanners/<tool>.sarif` (`.json` where the tool has no SARIF). Stop any run
+  that passes its recorded time limit and record `timed out` — a slow scanner must not hold up the
+  fan-out, and an unfinished report is not a clean one.
+- A scanner that fails to start, times out, or is `disabled` is **not** a build failure and never
+  fails the gate on its own. Record it as `not run: <reason>`. What it costs is coverage, and the
+  sign-off says so.
+- Add `## Scanner results` to `verification.md`: per tool its version, the command, the exit code,
+  the number of results by level, and the path of its output — or `not run: <reason>`. Counts and
+  paths only. Do not paste findings in; the security lens reads the files, and a finding copied here
+  is a second place for it to go stale.
+- You do not judge the results. A scanner hit is evidence for a lens, not a verdict from you. The one
+  exception is a **secret** the tool reports: on a track with no security lens, open it as a
+  `blocker` yourself, naming `path:line` and never the value.
+- Replace this section on a re-run, like the rest of the stage. Mark the old one `stale: <ts>`.
+
 You may be called for this stage earlier than the review phase — as the join of a parallel
 implementation group, whose members verified only their own files (protocol section 9b). It is the
 same run either way, against the same tree, so write the same file; the caller carries it into the
