@@ -261,6 +261,28 @@ function checkLinks() {
   }
 }
 
+/* ---------- 8. scanners: the three files that share a contract, and the one safety rule ---------- */
+function checkScanners() {
+  const c = "scanners";
+  const parties = ["commands/sdlc-init.md", "agents/sdlc-review-lead.md", "agents/sdlc-review-security.md"];
+  for (const p of parties) {
+    if (!/scanner/i.test(read(path.join(PLUGIN, p)))) {
+      err(c, `${p} no longer mentions scanners, but init records them, the lead runs them and the security lens reads them — all three or none`);
+    }
+  }
+  // A gitleaks report is written into the feature workspace, which is committed.
+  // Unredacted, it copies the secret it found into git history.
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
+  for (const file of walk(PLUGIN).filter((f) => f.endsWith(".md"))) {
+    read(file).split("\n").forEach((line, i) => {
+      if (/\bgitleaks\s+(detect|git|dir|protect|stdin)\b/.test(line) && !/--redact\b/.test(line)) {
+        err(c, `${rel(file)}:${i + 1} runs gitleaks without --redact, which would write the secret into the workspace`);
+      }
+    });
+  }
+}
+
 const agentIds = checkAgents();
 checkManifests();
 checkCommands();
@@ -270,6 +292,7 @@ checkRoster(agentIds);
 checkEvents();
 checkRetiredNames();
 checkLinks();
+checkScanners();
 
 if (process.argv.includes("--json")) {
   process.stdout.write(JSON.stringify({ ok: errors.length === 0, errors, warnings }, null, 2) + "\n");

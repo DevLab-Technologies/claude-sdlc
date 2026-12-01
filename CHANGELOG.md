@@ -22,6 +22,19 @@ entries collect under **Unreleased** until a release is cut.
   `--host 127.0.0.1`. The default is unchanged: every interface, so a phone on the same network can
   open it. Serving without `--host` now prints a one-line note saying so. (@AbdLAzeem)
 
+- Optional deterministic scanners in the review phase. `/sdlc-init` records any installed
+  `semgrep`, `gitleaks` and `osv-scanner` (never installing one) with the exact SARIF-writing command
+  in a `## Scanners` table of `project-conventions.md`. `sdlc-review-lead` runs each once in
+  verify-fast, after the build, with a time limit, into `08-review/cycle-<n>/scanners/`. The security
+  lens must account for every high-level result and every secret, and may not treat an empty report
+  as a clean bill. A scanner that cannot run is recorded as `not run` and named in `NOT verified`; it
+  never fails a gate by itself. `gitleaks` must run with `--redact`, since its report lands in a
+  committed workspace. (@AbdLAzeem)
+- `tests/validate.test.mjs` — nine tests for the validator itself, each breaking one thing in a copy
+  of the tree and expecting that to be reported. (@AbdLAzeem)
+- `scripts/validate.mjs` now checks that init, the review lead and the security lens agree on
+  scanners, and that no gitleaks command omits `--redact`. (@AbdLAzeem)
+
 ### Fixed
 
 - `README.md` and `docs/sdlc/README.md` named `max_cycles` in five places. The protocol replaced it
