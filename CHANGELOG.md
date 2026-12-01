@@ -22,6 +22,21 @@ entries collect under **Unreleased** until a release is cut.
   every pull request. It starts running once it is on `main`. (@AbdLAzeem)
 - `--host <addr>` for `build-floor.mjs --serve`. Passing a non-loopback address prints a note that
   the floor has no login. (@AbdLAzeem)
+- Optional deterministic scanners in the review phase. `/sdlc-init` records any installed
+  `semgrep`, `gitleaks` and `osv-scanner` (never installing one) with the exact SARIF-writing command
+  in a `## Scanners` table of `project-conventions.md`. In the review phase — not at the
+  implementation join — and only when the security lens runs that cycle, `sdlc-review-lead` runs each
+  once after the build, with a time limit, into `08-review/cycle-<n>/scanners/`. The lead refuses a
+  recorded command that is not one of those three tools, and refuses a `gitleaks` command without
+  `--redact`, because the report lands in a committed workspace. The security lens must account for
+  every high-level result and every secret, and may not treat an empty report as a clean bill. A
+  scanner that cannot or may not run is recorded as `not run: <reason>` and named in `NOT verified`;
+  it never fails a gate by itself. (@AbdLAzeem)
+- `tests/validate.test.mjs` — tests for the validator itself, each breaking one thing in a copy of
+  the tree and expecting that to be reported. (@AbdLAzeem)
+- `scripts/validate.mjs` checks that init, the review lead and the security lens agree on scanners,
+  that the lead enforces `--redact` where it executes the command, and that no documented gitleaks
+  command omits it. (@AbdLAzeem)
 
 ### Changed
 
