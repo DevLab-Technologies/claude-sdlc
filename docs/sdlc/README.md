@@ -245,7 +245,7 @@ since it is the parallelism actually paying off.
 - Swap `sdlc-implementer` for a stack specialist (backend, frontend, mobile) — keep the
   protocol sections on contracts, verification, and the task record.
 - Add a security phase by inserting `security-auditor` into phase 8 alongside code review.
-- Tune `max_cycles` in `state.json` per feature. Lower it for exploratory work so it
+- Tune `budget.cycles` in `state.json` per feature. Lower it for exploratory work so it
   escalates to a human sooner.
 - Skip the design and UI QA phases for work with no user-facing surface, and record why in
   the run record rather than leaving the gate ambiguous.

@@ -112,7 +112,7 @@ the agents that actually died — a half-finished fan-out re-runs the missing le
 A **gate** passes only when the artifact proving it exists — the orchestrator is told never to
 mark a gate from an agent's summary. A **cycle** is one pass of implement → review → QA → UI QA;
 failures become issues, issues get triaged by cause, and the loop repeats until all gates pass
-together or `max_cycles` is hit, at which point it writes an escalation with options instead of
+together or `budget.cycles` is spent, at which point it writes an escalation with options instead of
 spinning.
 
 Work runs in parallel wherever it is genuinely independent, and the pipeline is checked periodically
@@ -233,7 +233,7 @@ second opinion. It should only cost that when the change warrants it.
 | `trivial` | copy, config, a constant, a dependency bump | intake, implement, review, release | correctness only |
 | `small` | one contained change, no new surface or data | + product, test-plan, qa | correctness + the one lens it touches |
 | `standard` | a normal feature | all | all five |
-| `large` | new subsystem, migration, auth/payments/data model | all, higher `max_cycles` | all five + a second security pass |
+| `large` | new subsystem, migration, auth/payments/data model | all, higher `budget.cycles` (5) | all five + a second security pass |
 
 Two rules stop that becoming a quality hole: escalation is free and always upward — any agent that
 finds the track too small says so and it re-tracks — and **security, authorization, payments,
@@ -297,7 +297,7 @@ track (protocol section 9b).
 
 - Drop the performance and test lenses from the fan-out for internal tooling — you lose N+1 and
   unbounded-growth detection, and the check that tests assert what the plan required.
-- Lower `max_cycles` so it escalates to you sooner instead of iterating.
+- Lower `budget.cycles` so it escalates to you sooner instead of iterating.
 - Move a lens to a cheaper model in its agent file. This is the last lever to reach for, not the
   first: the producers are already cheap, and a lens earns its cost on subtle findings, which is
   exactly what gets lost first. If the budget is the problem, drop the track instead.
@@ -366,7 +366,7 @@ Every agent is a plain markdown file in
   parallel constraints from protocol section 9.
 - **The gate criteria in the `sdlc-protocol` skill are where a team's real standards belong.**
   Tighten them there and every agent inherits the change.
-- Tune `max_cycles` per feature; lower it for exploratory work so it escalates sooner.
+- Tune `budget.cycles` in `state.json` per feature; lower it for exploratory work so it escalates sooner.
 
 Validate before you publish a fork — a malformed manifest breaks the install for everyone:
 
@@ -403,7 +403,17 @@ Issues and pull requests welcome. Two things make a change easy to accept:
 2. **Keep separation of duties intact.** Anything that lets one agent both produce and approve work
    needs a strong argument, because that is the property everything else rests on.
 
-Run `claude plugin validate ./plugins/sdlc-pipeline` before opening a PR.
+Before opening a PR, run both checks:
+
+```bash
+claude plugin validate ./plugins/sdlc-pipeline
+npm run check
+```
+
+`npm run check` needs only Node 18.17+ and no installs. It validates that the manifests, agent
+frontmatter, protocol sections and the Pipeline Floor's roster agree with each other, then runs the
+floor builder against fixture workspaces. Adding an agent means adding its desk to
+`build-floor.mjs` and `pipeline-floor.html`; the check tells you if you forgot one.
 
 ## License
 
