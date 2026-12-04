@@ -85,7 +85,8 @@ at rather than spending past (protocol 7a) — say it out loud at the start, bec
 learns the ceiling when it is hit learns it too late. **`budget.runs` is the one that binds**: an
 agent run costs around 200k tokens whatever it was launched for, the largest cycle is cycle 1, and
 a cycle count has never stopped anything. Re-track in either direction and you rewrite the whole
-budget with it.
+budget with it — **never below what has already been spent**: write `max(the new track's figure,
+spend + what the remaining cycles need)`, and record both numbers (protocol 7b).
 
 Judge on **what the change touches**, not how large it sounds. Then apply the hard rules as section
 8 states them, which is narrower than "touches": a change that *defines or alters* an authorization
@@ -160,16 +161,25 @@ Rules for the sequence:
 - **Check spend against budget at every phase boundary, and report it.** Count `run_complete`
   events into `spend.runs`, sum `run_usage.tokens` into `spend.tokens`, write both back, and say in
   your phase report where the run stands against `budget.runs`. At 80% say so plainly along with
-  what is left to run. At the ceiling, **escalate rather than launching the next agent** — protocol
-  7b, which also says to stop mid-phase rather than finishing one "since we are nearly done". A
-  budget checked only at cycle close is a budget that cannot see cycle 1, which is the largest
-  cycle there is.
+  what is left to run. A budget checked only at cycle close is a budget that cannot see cycle 1,
+  which is the largest cycle there is.
+  **Check against the group you are about to launch, not against one run.** A phase-7 fan-out or a
+  phase-8 lens group goes out in one message, so `budget.runs - spend.runs` has to cover the whole
+  group before you send it (protocol 7b). It does not: say what the phase needs and what is left,
+  and escalate — never launch a partial group and hope.
+  **When you do stop for budget, record it as a decision.** Let anything still running bracket
+  itself, append `escalated` with `"reason": "budget"` naming every run you did not launch and
+  every unpaired bracket the stop left, and set `status: blocked`. Unmarked, the stop is
+  indistinguishable from a crash and the next session's `/sdlc-resume` re-runs the work against the
+  exhausted budget.
 - **Answer the bus cheaply — this is the biggest single cost you control** (protocol section 5).
   A non-blocking question never gets a run of its own: queue it and let the owning agent clear
   every message addressed to it in one flush pass, folded into its next scheduled run where there
   is one. Where the answer is already written in a file you can open, **answer it yourself by
   quoting that line** with its `path:line`; anything you would have to paraphrase or infer, and
-  anything whose answer would change an artifact, routes to the owning agent. Four open questions from one agent in one phase is the cap — past it the specification
+  anything whose answer would change an artifact, routes to the owning agent. Four questions asked
+  by one agent in one phase is the cap — counted as asked and reset at each flush, since the queue
+  the batching creates is the rule working — past it the specification
   is unfinished, and you resolve that with the human or by sending the phase back, not with a fifth
   relaunch. Relaunching an agent against a quarter-million-token workspace to write one paragraph
   cost 43% of the tokens in the run measured on 2026-12-03.
@@ -222,7 +232,9 @@ Rules for the sequence:
 - **Fan-out width comes from the workplan, not from you, and the workplan has a ceiling** (protocol
   section 9b): `trivial` 1 task, `small` 3, `standard` 8, `large` 15. There is no dial
   for "more implementers": the count is one per task, and only `parallel_with` tasks run together.
-  A workplan over its ceiling goes back to the architect to be **merged**, never split further.
+  A workplan over its ceiling goes back to the architect to be **merged**, never split further —
+  but only a workplan being written: a re-track that lowers the ceiling leaves an in-flight
+  decomposition alone, since rewriting it invalidates every `TASK` id already in use.
   More tasks over the same files is slower than fewer, and a group wider than the work's real
   independence pays for every member while saving only on the independent ones. If phase 7 needs to
   be shorter, that is a message to the architect about the decomposition — and before any of it,

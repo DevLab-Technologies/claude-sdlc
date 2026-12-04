@@ -85,6 +85,9 @@ at roughly 200k tokens, re-reading the contract and the surrounding code, and in
 with a full log implementers were 284 of 644 runs and 45% of all tokens. A workplan over its
 ceiling is merged down, never split further to fit, and an architect who cannot fit the work into
 its ceiling is telling you the track is too small — which is a re-track, not a bigger fan-out.
+The ceiling binds a workplan **when it is written**: one that was legal under the track it was
+authored on stays legal if a later re-track lowers the ceiling, because rewriting it mid-feature
+invalidates the `TASK` ids `assignments.md`, the task records and every implementer bracket use.
 
 **Past that cap, width costs and does not save.** Section 3's sum-versus-wall rule is the
 arithmetic. Agent-time grows with every member added; wall-clock divides only across members that

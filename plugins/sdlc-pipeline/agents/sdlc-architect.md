@@ -63,7 +63,8 @@ definition_of_done:
    sets must be genuinely conflict-free at the file level.
 
    **The task count has a ceiling, and it is the largest single cost decision you make**:
-   `trivial` 1, `small` 3, `standard` 8, `large` 15 (protocol section 8). Phase 7 launches one
+   `trivial` 1, `small` 3, `standard` 8, `large` 15 (protocol section 9b, in `parallel-safety.md`,
+   which you already load). Phase 7 launches one
    implementer per task, and each costs roughly 200k tokens re-reading the contract and the code
    around it — implementers were 45% of every token the one fully-logged feature spent. So carve
    the **coarsest** tasks that are still conflict-free: one task per area of the codebase one

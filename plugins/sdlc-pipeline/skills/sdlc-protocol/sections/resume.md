@@ -8,6 +8,7 @@ Loaded by `/sdlc-resume` and the orchestrator. Core protocol section 3a covers t
 
 | Signal | Meaning | Action |
 |---|---|---|
+| `escalated` with `"reason": "budget"` as the last event | the pipeline stopped itself, deliberately | **nothing is interrupted.** Do not quarantine, do not re-run: the unpaired brackets and partial artifacts it names are the stop, not damage. Report what it says was left unrun and leave the feature `blocked` until a human raises the budget (section 7b) |
 | `phase_start` with no `run_complete` | that agent was interrupted | discard its artifacts and re-run it |
 | Artifact without `status: complete` | partial output | discard and re-run its owner |
 | Gate `pending`, artifacts present and complete | the agent finished but state was not written | verify the artifacts, then set the gate |

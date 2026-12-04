@@ -9,22 +9,27 @@ without buying quality. The orchestrator picks a `track` and records it in `stat
 
 | Track | Fits | Phases | Review lenses | Cycles | Runs | Workplan tasks |
 |---|---|---|---|---|---|---|
-| `trivial` | copy, config, a constant, a dependency bump | intake -> implement -> review -> release | correctness only | 1 | 6 | 1 |
-| `small` | one contained change, no new surface or data | intake, product (stories only), test-plan, implement, review, qa | correctness + the one lens the change touches | 2 | 20 | 3 |
-| `standard` | a normal feature | all phases | all five | 3 | 60 | 8 |
-| `large` | new subsystem, migration, or auth/payment/data-model change | all phases | all five, plus a second security pass | 5 | 120 | 15 |
+| `trivial` | copy, config, a constant, a dependency bump | intake -> implement -> review -> release | correctness only | 1 | 10 | 1 |
+| `small` | one contained change, no new surface or data | intake, product (stories only), test-plan, implement, review, qa | correctness + the one lens the change touches | 2 | 30 | 3 |
+| `standard` | a normal feature | all phases | all five | 3 | 80 | 8 |
+| `large` | new subsystem, migration, or auth/payment/data-model change | all phases | all five, plus a second security pass | 5 | 160 | 15 |
 
 `Cycles` and `Runs` are `budget.cycles` and `budget.runs` in `state.json` (section 7a), and `runs`
 is the one that binds — the largest cycle is cycle 1, so a cycle count never stopped anything.
 Write both when you record the track, and re-write them when you re-track — a track that changed
 and kept its old budget either escalates a cycle later for no reason or spends past a ceiling
-nobody updated. A run is the expensive unit in this pipeline, at roughly 200k tokens each: sixty of
-them on the standard track is a deliberate ceiling, not a target to reach.
+nobody updated — and a re-track never writes a figure below what has already been spent (section
+7a). A run is the expensive unit in this pipeline, at roughly 200k tokens each: eighty of them on
+the standard track is a deliberate ceiling, not a target to reach.
 
 `Workplan tasks` is the architect's ceiling on the phase-7 decomposition, and it is a ceiling on
 run count by another name — phase 7 launches one implementer per task, each re-reading the contract
 and its neighboring code. In the one feature with a full log, 284 of 644 runs were implementers,
-45% of every token spent. Over the ceiling, **merge tasks; never split to get under it.**
+45% of every token spent. Over the ceiling, **merge tasks; never split to get under it.** It binds
+the workplan **when it is written**: a decomposition that was legal under the track it was authored
+on stays legal if a later re-track lowers the ceiling, because rewriting a workplan mid-feature
+invalidates the `TASK` ids that `assignments.md`, the task records and every implementer bracket
+refer to. The lower ceiling governs the next workplan, not the one in flight.
 
 Three rules that keep this from becoming a quality hole:
 - **Escalate freely, and downgrade only on evidence.** Any agent that finds the track too small for
@@ -35,6 +40,14 @@ Three rules that keep this from becoming a quality hole:
   opened, the orchestrator drops the track one step for the remaining cycles, rewrites `budget`,
   and records `track_changed` with those two counts as the reason. This is the only downgrade, it
   is never silent, and it cannot reach below `small`.
+
+  **The downgrade must not punish the cycle that earned it.** It fires exactly when a feature is
+  going well, so writing the lower track's ceilings blindly can leave a budget under the spend
+  already on the clock — an immediate escalation as the reward for a clean cycle. Apply section
+  7a's rule: the new figure is `max(the lower track's figure, spend + what the remaining cycles
+  need)`, and the in-flight workplan keeps the task ceiling it was authored under. What the
+  downgrade always buys is the cheaper shape of the cycles that remain — fewer phases, fewer
+  lenses, the producer defaults — which is the saving, not the smaller number.
 
   Those two counts, and not the `major` total, are the test because they are what the track was
   hedging against: a `blocker` is the correctness, security, contract, or data-integrity class the

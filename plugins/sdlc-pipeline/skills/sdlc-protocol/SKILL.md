@@ -92,7 +92,7 @@ feature attached — same layouts, no gate to set.
   "slug": "user-auth", "title": "…", "created": "2026-08-10",
   "phase": "09-qa", "cycle": 2,
   "track": "standard",
-  "budget": { "cycles": 3, "runs": 60, "tokens": 12000000 },
+  "budget": { "cycles": 3, "runs": 80, "tokens": 16000000 },
   "spend": { "cycles": 1, "runs": 22, "tokens": 4120000 },
   "status": "in_progress",
   "gates": { "intake": "passed", "research": "skipped", "product": "passed",
@@ -299,9 +299,13 @@ bind the addressee and the orchestrator, not the asker:
    paraphrase, inference, and "this is probably covered by" all route to the owning agent, as does
    every question whose answer would **change** an artifact. That is a decision, and decisions
    belong to whoever owns the file.
-3. **Four open questions from one agent in one phase is the cap.** Past it, stop asking and say so:
-   that many unknowns is a specification that is not finished, which the orchestrator resolves with
-   the human or by sending the phase back — never by a fifth round trip. Record the cap being hit.
+3. **Four questions from one agent in one phase is the cap — counted as asked, not as open.**
+   Past it, stop asking and say so: that many unknowns is a specification that is not finished,
+   which the orchestrator resolves with the human or by sending the phase back, never by a fifth
+   round trip. Record the cap being hit. **Count what you asked this phase and reset at each
+   flush**: rule 1 deliberately leaves non-blocking questions open until the owner's flush pass, so
+   a cap counted on the open queue would fire on the batching itself — four queued questions
+   awaiting one flush are the rule working, not a phase in trouble.
 
 A `blocking: true` question is exempt from rule 1 only — it stops the asker, so it is answered when
 it arrives. Rules 2 and 3 still apply to it.
@@ -386,7 +390,10 @@ them. Write less, without cutting substance:
   on 2026-12-03 the workspace reached 199,000 words with `06-test-plan/plan.md` alone at 29,621 of
   them, and the mean run read 164k tokens. The header is what lets a reader stop after twenty lines
   and still be bound correctly. It is not a summary: anything in it is authoritative, and anything
-  the body contradicts is a defect in the artifact.
+  the body contradicts is a defect in the artifact. **Where the artifact's own schema already
+  prescribes an opening** — `plan.md`'s status header and index table (section 4a), an issue file's
+  frontmatter — this goes directly after it and never displaces it; the schema wins, because the
+  agents and commands that parse those files expect it.
 
 ## 11. Rules for every agent
 
