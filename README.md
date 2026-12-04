@@ -237,15 +237,19 @@ second opinion. It should only cost that when the change warrants it.
 | `standard` | a normal feature | all | all five |
 | `large` | new subsystem, migration, auth/payments/data model | all | all five + a second security pass |
 
-Each track carries its own ceilings — `trivial` 1 cycle and 10 runs, `small` 2 and 30, `standard` 3
-and 80, `large` 5 and 160 — plus a ceiling on how finely the architect may carve phase 7, since
-every task is one implementer run. Each run figure covers that track's phases *and* the fix loops
-the protocol obliges it to run, and no re-track ever writes a ceiling below what has been spent:
-a cap that fires on a feature doing nothing wrong teaches everyone to ignore the next one.
+Each track carries its own ceilings — `trivial` 1 cycle and 12 runs, `small` 2 and 35, `standard` 3
+and 75, `large` 5 and 140 — plus a ceiling on how finely the architect may carve phase 7, since
+every task is one implementer run. Every run figure is derived from two published per-cycle
+allowances rather than asserted, and each allowance covers that track's phases *and* the fix loops
+the protocol obliges it to run. A re-track is clamped at both ends: never below what has been
+spent, never above the ceiling already held. A cap that fires on a feature doing nothing wrong
+teaches everyone to ignore the next one, and a cap that drifts upward was never a cap.
 
 Three rules stop that becoming a quality hole. Escalation is free — any agent that finds the track
 too small says so and it re-tracks upward. A cycle that closes with no blocker opened and no
-investigation opened drops the track one step, which is the only downgrade and is never silent. And **a change that
+investigation opened drops the track one step, which is the only downgrade, is never silent, and
+never falls below the `track_floor` recorded when the track was chosen — a clean cycle is no
+evidence that a payment path stopped being one. And **a change that
 defines or alters an authorization check, a payment path, a migration, or personal-data handling is
 `standard` at minimum whatever the diff size** — one that merely calls through such a path keeps
 its own track and gets the security lens over the files it touched, because in a payments codebase

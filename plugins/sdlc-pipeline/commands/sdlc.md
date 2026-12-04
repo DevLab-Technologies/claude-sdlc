@@ -17,7 +17,11 @@ enforce the gates, and keep the workspace honest.
    a resumption — read `state.json` and `history/events.jsonl`, report the current position, and
    continue from there rather than starting over. **If the log shows an unpaired `phase_start`, or any
    artifact lacks `status: complete`, a previous run was interrupted: stop and run `/sdlc-resume`
-   first.** Continuing on top of partial output is how an interruption becomes a wrong verdict.
+   first** — **unless the last event is `escalated` with `"reason": "budget"`**, which is a stop the
+   pipeline chose (protocol 7b). Those same unpaired brackets and partial artifacts are what that
+   stop leaves behind, so read the event before concluding damage: report what it says was left
+   unrun, and continue only on a budget a human has raised. Sending a deliberate stop to
+   `/sdlc-resume` wastes a hop at best, and at worst re-runs the work the stop existed to avoid. Continuing on top of partial output is how an interruption becomes a wrong verdict.
 3. Otherwise scaffold `.sdlc/features/<slug>/` per the protocol layout, write the request
    verbatim to `brief.md`, initialize `state.json` (`cycle: 1`, all gates `pending`, `budget` from
    the track you pick below, `spend` zeroed), and register the feature in `.sdlc/registry.json`.
@@ -79,14 +83,19 @@ before.
 ## Pick the track before running anything
 
 Read protocol section 8 and choose `trivial` | `small` | `standard` | `large`, then record it with
-its full `budget` — `cycles`, `runs`, `tokens`, all three from the track — in `state.json`, and
+its full `budget` — `cycles`, `runs`, `tokens`, all three from the track — plus `track_floor`, the
+lowest track the later downgrade may reach (`small`, or `standard` where the hard rule set the
+track) — in `state.json`, and
 state all of it in your first reply with the reason. The budget is the ceiling this run escalates
 at rather than spending past (protocol 7a) — say it out loud at the start, because a human who
 learns the ceiling when it is hit learns it too late. **`budget.runs` is the one that binds**: an
 agent run costs around 200k tokens whatever it was launched for, the largest cycle is cycle 1, and
 a cycle count has never stopped anything. Re-track in either direction and you rewrite the whole
-budget with it — **never below what has already been spent**: write `max(the new track's figure,
-spend + what the remaining cycles need)`, and record both numbers (protocol 7b).
+budget with it, **clamped** (protocol 7b): a re-track upward takes the higher track's published
+figure, and a downgrade takes the lower one unless that lands at or under `spend.runs` — then it
+takes `spend.runs` plus the lower track's published later-cycle allowance for the cycles remaining,
+and never more than the budget already held. A downgrade never funds more than the track it came
+from; where nothing is left to fund either track, keep the budget and escalate.
 
 Judge on **what the change touches**, not how large it sounds. Then apply the hard rules as section
 8 states them, which is narrower than "touches": a change that *defines or alters* an authorization
@@ -168,8 +177,10 @@ Rules for the sequence:
   group before you send it (protocol 7b). It does not: say what the phase needs and what is left,
   and escalate — never launch a partial group and hope.
   **When you do stop for budget, record it as a decision.** Let anything still running bracket
-  itself, append `escalated` with `"reason": "budget"` naming every run you did not launch and
-  every unpaired bracket the stop left, and set `status: blocked`. Unmarked, the stop is
+  itself, append `escalated` with `"reason": "budget"` naming every run you did not launch, every
+  unpaired bracket the stop left, and `abandoned_runs` — launched-but-unreturned runs counted
+  separately from `spend.runs`, which cannot see them, so the figure a human reads is not short by
+  the runs the stop threw away. Set `status: blocked`. Unmarked, the stop is
   indistinguishable from a crash and the next session's `/sdlc-resume` re-runs the work against the
   exhausted budget.
 - **Answer the bus cheaply — this is the biggest single cost you control** (protocol section 5).

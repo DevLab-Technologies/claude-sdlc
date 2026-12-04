@@ -91,8 +91,8 @@ feature attached — same layouts, no gate to set.
 {
   "slug": "user-auth", "title": "…", "created": "2026-08-10",
   "phase": "09-qa", "cycle": 2,
-  "track": "standard",
-  "budget": { "cycles": 3, "runs": 80, "tokens": 16000000 },
+  "track": "standard", "track_floor": "small",
+  "budget": { "cycles": 3, "runs": 75, "tokens": 15000000 },
   "spend": { "cycles": 1, "runs": 22, "tokens": 4120000 },
   "status": "in_progress",
   "gates": { "intake": "passed", "research": "skipped", "product": "passed",
@@ -109,6 +109,9 @@ feature attached — same layouts, no gate to set.
 Gates: `pending` | `passed` | `failed` | `skipped`. A `skipped` gate needs a recorded reason.
 Status: `in_progress` | `awaiting_human` | `blocked` | `ready_to_ship` | `shipped`.
 Track: `trivial` | `small` | `standard` | `large` — see section 8, `sections/tracks-and-models.md`.
+`track_floor` is the lowest track the evidence-based downgrade may reach: `small` normally, and
+`standard` where section 8's security and data-integrity rule set the track, since that rule
+describes what the change is and no clean cycle changes it. Written once, when the track is chosen.
 `budget` is what this feature may spend and `spend` is what it has spent — section 7a
 (`sections/termination.md`), which also says why `budget.cycles` replaced `max_cycles` and why
 `budget.runs` is the ceiling that actually binds. All three keys of `budget` come from the track

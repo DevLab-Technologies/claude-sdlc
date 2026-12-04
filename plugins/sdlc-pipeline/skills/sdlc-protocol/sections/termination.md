@@ -45,31 +45,47 @@ An unbounded pipeline is not a careful one; it is one that cannot say what a ver
 `state.json` carries a `budget`, written at setup and never raised silently:
 
 ```json
-"budget": { "cycles": 3, "runs": 80, "tokens": 16000000 },
+"budget": { "cycles": 3, "runs": 75, "tokens": 15000000 },
 "spend":  { "cycles": 2, "runs": 41, "tokens": 7980000 }
 ```
 
 - **`cycles`** comes from the track: `trivial` 1, `small` 2, `standard` 3, `large` 5. This replaces
   `max_cycles`, which said the same thing without saying what it was for.
-- **`runs`** comes from the track too: `trivial` 10, `small` 30, `standard` 80, `large` 160. **It is
-  the ceiling that actually binds.** An agent run is the unit this pipeline spends in — one run is
-  one agent reading its inputs, working, and writing its artifacts, and it costs around 200k tokens
-  whatever it was launched for. A cycle budget cannot bound that, because the largest cycle is
-  cycle 1: in the one feature with a full log, cycle 1 alone was 183 of 644 runs, and `cycles` was
-  never reached in a way that stopped anything. Count runs the way you count cycles.
+- **`runs`** is **derived, never asserted**, from two allowances the track publishes:
 
-  **Each figure covers the track's phases *and* the loops the protocol obliges it to run** — cost
-  it out and check, because a ceiling that funds only the happy path escalates every feature that
-  finds a single defect, which is every feature. `standard` is about 34 runs for the happy path of
-  cycle 1 (intake, three researchers, product with its two critics, design, figma, audit,
+  | Track | Cycle 1 allowance | Each later cycle | Cycles | `budget.runs` |
+  |---|---|---|---|---|
+  | `trivial` | 12 | — | 1 | 12 |
+  | `small` | 25 | 10 | 2 | 35 |
+  | `standard` | 42 | 16 | 3 | 75 |
+  | `large` | 50 | 22 | 5 | 140 |
+
+  `budget.runs` is the cycle-1 allowance plus the later-cycle allowance for every cycle after the
+  first, rounded up. **It is the ceiling that actually binds.** An agent run is the unit this
+  pipeline spends in — one agent reading its inputs, working, and writing its artifacts — and it
+  costs around 200k tokens whatever it was launched for. A cycle budget cannot bound that, because
+  the largest cycle is cycle 1: in the one feature with a full log, cycle 1 alone was 183 of 644
+  runs, and `cycles` was never reached in a way that stopped anything.
+
+  **Both allowances cover the phases *and* the loops the protocol obliges**, which is why they are
+  published rather than left to each reader's arithmetic: a ceiling that funds only the happy path
+  escalates every feature that finds one defect, which is every feature, and an allowance each
+  agent estimates for itself is a ceiling nobody can reproduce. `standard`'s 42 is 34 for the happy
+  path of cycle 1 — intake, three researchers, product with its two critics, design, figma, audit,
   architecture, the four-run test-plan loop, eight implementers, the seven-run review fan-out, QA,
-  UI QA, release), plus the phase-8 inner fix loop at four runs a round — a fixer, verify-fast, the
-  re-run lens, verify-slow — twice over, plus roughly 15 for each later cycle with its own fix
-  round. That is 80, not 60. `trivial` is 6 happy-path runs and one mandated fix round of three, so
-  10. The ceiling and the cycle count describe the same pipeline; that is why hitting either one
-  escalates.
-- **`tokens`** is the run ceiling priced at the measured ~200k per run: `trivial` 2M, `small` 6M,
-  `standard` 16M, `large` 32M. A project may set its own figure instead, and `null` means somebody
+  UI QA, release — plus **two** rounds of the phase-8 inner fix loop at four runs each (a fixer,
+  verify-fast, the re-run lens, verify-slow), because that is how many rounds the fix loop permits.
+  Its 16 is a later cycle's implementers, review, QA and release with one fix round. `trivial`'s 12
+  is 6 phases and both permitted fix rounds. Fund the loops a track is allowed to run, or the
+  ceiling escalates features for using the pipeline as specified.
+
+  **Where a cycle-1 allowance is exceeded, that is a diagnosis, not just a cost.** These figures
+  assume the bus rules in protocol section 5 hold. The live run that motivated them spent 29 runs
+  reaching phase 7 against an allowance of about 18, and 16 of those were re-launches answering one
+  question each. A phase-6 boundary already past its allowance means the batching is not working —
+  say that, rather than only reporting the number.
+- **`tokens`** is the run ceiling priced at the measured ~200k per run: `trivial` 2.4M, `small` 7M,
+  `standard` 15M, `large` 28M. A project may set its own figure instead, and `null` means somebody
   deliberately removed the ceiling — then spend is still reported, just without a verdict. Leaving
   it `null` by default was the hole this fills: a budget nobody wrote is a budget nobody can exceed.
 - **`spend`** is the truth from the log: cycles closed, `run_complete` events counted, and the sum
@@ -92,13 +108,28 @@ without them the ceiling fires on runs that are doing nothing wrong:
   asks "may I launch the next agent" lets a fan-out land well past the ceiling before the next
   boundary notices. Count the group. If `budget.runs - spend.runs` does not cover it, do not launch
   a partial group and hope: say what the phase needs, what is left, and escalate.
-- **A ceiling is never rewritten below what has already been spent.** A re-track changes the
-  budget, and when the new track's figure is lower than `spend`, that figure is not a budget, it is
-  an instant escalation for a feature whose only sin was going well (section 8's downgrade fires
-  precisely on a clean cycle). So on any re-track, write `max(new track's figure, spend + what the
-  remaining cycles need)` and record both numbers and which one won. A ceiling that moves down past
+- **A re-track is clamped at both ends: never below the odometer, never above the ceiling it
+  already had.** When the new track's figure is below `spend`, that figure is not a budget, it is
+  an instant escalation for a feature whose only sin was going well — section 8's downgrade fires
+  precisely on a clean cycle. But a lower bound alone lets the pipeline raise its own budget, which
+  is the one thing it may never do. So on any re-track, in this order:
+
+  1. Take the new track's `budget.runs`. On a re-track **upward** that is the figure, and writing
+     it is not the pipeline awarding itself anything: it is the published cost of the track the
+     evidence just put the feature on, and a track that escalated while keeping the old budget
+     escalates to a human a cycle later for no reason (section 8).
+  2. **Where it would land at or under the odometer**, write instead `spend.runs + (the new
+     track's later-cycle allowance × cycles remaining)` — the allowance is published in the table
+     above, so this is arithmetic, not an estimate anyone invents.
+  3. **Never write more than the budget the feature already had, except in step 1's upward case.**
+     A downgrade that funds *more* than the track it came from is the pipeline giving itself money,
+     which is the one thing it may never do. If the held budget is itself already at or under
+     `spend.runs`, nothing is left to fund any track: keep it, say so, and escalate.
+
+  So the written figure is always a published track figure or a value between the two, never above
+  both. Record every figure you considered and which one was written. A ceiling that moves down past
   the odometer teaches whoever is watching to ignore escalations, and then the real one is ignored
-  too.
+  too; a ceiling that drifts up teaches them it was never a ceiling at all.
 
 **Escalation instead of spinning.** If `spend.cycles >= budget.cycles`, or `spend.runs >=
 budget.runs`, or a token budget is set and exhausted, or the same issue has reopened in three
@@ -122,7 +153,15 @@ unmarked, the next `/sdlc` sends the feature to `/sdlc-resume`, which quarantine
 and **re-runs it against an exhausted budget**: the escalation spends the money it stopped to save.
 So when you stop for budget, in this order: let any agent still running finish and bracket itself,
 append `escalated` with `"reason": "budget"`, naming every run you did not launch and every
-unpaired bracket the stop produced, and set `status: blocked`. `/sdlc-resume` reads that event as a
+unpaired bracket the stop produced, and set `status: blocked`.
+
+**Count what the stop abandoned, or the escalation understates itself.** `spend.runs` counts
+`run_complete`, so a run launched and abandoned contributes nothing to it, and its tokens never
+reach `spend.tokens` because no usage was ever reported for it. The figure a human reads while
+deciding whether to raise the budget would then be short by exactly the runs the stop threw away —
+in the one place the number decides something. So the escalation carries `abandoned_runs`: the
+count of launched-but-unreturned runs, stated separately from `spend.runs` and never folded into
+it. The same honesty the paragraph above demands of a token sum missing its runs. `/sdlc-resume` reads that event as a
 decision rather than damage (`sections/resume.md`), and a human raising the budget is what restarts
 the phase.
 

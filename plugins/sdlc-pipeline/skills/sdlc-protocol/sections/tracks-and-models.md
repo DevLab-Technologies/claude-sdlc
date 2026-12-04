@@ -9,18 +9,20 @@ without buying quality. The orchestrator picks a `track` and records it in `stat
 
 | Track | Fits | Phases | Review lenses | Cycles | Runs | Workplan tasks |
 |---|---|---|---|---|---|---|
-| `trivial` | copy, config, a constant, a dependency bump | intake -> implement -> review -> release | correctness only | 1 | 10 | 1 |
-| `small` | one contained change, no new surface or data | intake, product (stories only), test-plan, implement, review, qa | correctness + the one lens the change touches | 2 | 30 | 3 |
-| `standard` | a normal feature | all phases | all five | 3 | 80 | 8 |
-| `large` | new subsystem, migration, or auth/payment/data-model change | all phases | all five, plus a second security pass | 5 | 160 | 15 |
+| `trivial` | copy, config, a constant, a dependency bump | intake -> implement -> review -> release | correctness only | 1 | 12 | 1 |
+| `small` | one contained change, no new surface or data | intake, product (stories only), test-plan, implement, review, qa | correctness + the one lens the change touches | 2 | 35 | 3 |
+| `standard` | a normal feature | all phases | all five | 3 | 75 | 8 |
+| `large` | new subsystem, migration, or auth/payment/data-model change | all phases | all five, plus a second security pass | 5 | 140 | 15 |
 
 `Cycles` and `Runs` are `budget.cycles` and `budget.runs` in `state.json` (section 7a), and `runs`
 is the one that binds — the largest cycle is cycle 1, so a cycle count never stopped anything.
 Write both when you record the track, and re-write them when you re-track — a track that changed
 and kept its old budget either escalates a cycle later for no reason or spends past a ceiling
 nobody updated — and a re-track never writes a figure below what has already been spent (section
-7a). A run is the expensive unit in this pipeline, at roughly 200k tokens each: eighty of them on
-the standard track is a deliberate ceiling, not a target to reach.
+7a), nor above the one it already had. Each `Runs` figure is derived from per-cycle allowances
+published in section 7a rather than asserted here, so it can be checked. A run is the expensive
+unit in this pipeline, at roughly 200k tokens each: seventy-five of them on the standard track is a
+deliberate ceiling, not a target to reach.
 
 `Workplan tasks` is the architect's ceiling on the phase-7 decomposition, and it is a ceiling on
 run count by another name — phase 7 launches one implementer per task, each re-reading the contract
@@ -38,14 +40,26 @@ Three rules that keep this from becoming a quality hole:
 - **A cycle that found no blockers is evidence the track was too big.** When a cycle closes with
   zero `blocker` issues opened across review, QA, and UI QA **and** no investigation (`INV`)
   opened, the orchestrator drops the track one step for the remaining cycles, rewrites `budget`,
-  and records `track_changed` with those two counts as the reason. This is the only downgrade, it
-  is never silent, and it cannot reach below `small`.
+  and records `track_changed` with those two counts as the reason. This is the only downgrade, and
+  it is never silent.
+
+  **It cannot reach below `track_floor`** — the minimum recorded in `state.json` when the track was
+  chosen: `small` normally, and `standard` where the hard rule below set it, because that rule
+  applies to what the change *is*, which a clean cycle does not alter. Without the floor the
+  downgrade quietly overrides the one rule this section calls unskippable: a feature that alters a
+  payment path, set `standard` by the hard rule, would drop to `small` after one clean cycle and
+  spend its remaining cycles reviewing a payment path with the correctness lens and one other —
+  no security lens, no second security pass. A clean cycle is evidence the work is going well, never
+  evidence the code stopped touching money.
 
   **The downgrade must not punish the cycle that earned it.** It fires exactly when a feature is
   going well, so writing the lower track's ceilings blindly can leave a budget under the spend
   already on the clock — an immediate escalation as the reward for a clean cycle. Apply section
-  7a's rule: the new figure is `max(the lower track's figure, spend + what the remaining cycles
-  need)`, and the in-flight workplan keeps the task ceiling it was authored under. What the
+  7a's clamped procedure: the lower track's figure, or, where that lands at or under `spend.runs`,
+  `spend.runs` plus the lower track's published later-cycle allowance for the cycles that remain —
+  and never above the budget the feature already had, since a downgrade that funds more than the
+  track it came from is the pipeline awarding itself money. The in-flight workplan keeps the task
+  ceiling it was authored under. What the
   downgrade always buys is the cheaper shape of the cycles that remain — fewer phases, fewer
   lenses, the producer defaults — which is the saving, not the smaller number.
 
@@ -58,7 +72,9 @@ Three rules that keep this from becoming a quality hole:
   payments codebase started at `large`.
 - **Security and data integrity never get skipped by track — but the rule narrows, it does not
   escalate everything.** A change that *defines or alters* an authorization check, a payment path,
-  a migration, or the handling of personal data is `standard` at minimum regardless of diff size.
+  a migration, or the handling of personal data is `standard` at minimum regardless of diff size,
+  and that minimum is written to `state.json` -> `track_floor` so the downgrade above cannot later
+  undercut it.
   A change that merely *calls through* one of those paths without changing it is not: it keeps its
   own track and gets the security lens over the files it touched, which is what this rule was
   protecting. The distinction matters because in a payments codebase almost every file calls a

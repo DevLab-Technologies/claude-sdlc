@@ -101,9 +101,12 @@ The protocol core is split; **read `termination.md`, `tracks-and-models.md` from
      needs before you open it: a cycle opened with fewer runs left than it takes to close the
      gates is an escalation one phase later, with a phase's cost added. **A cycle that closed with zero
      blockers opened and no `INV` opened drops the track one step** for the cycles that remain
-     (protocol section 8) — rewrite `budget` with it, **never below `spend`** (write `max(the
-     lower track's figure, spend + what the remaining cycles need)`, protocol 7b), leave the
-     in-flight workplan's task ceiling alone, and append `track_changed`. List exactly which gates
+     (protocol section 8), but **never below `state.json` -> `track_floor`** — a clean cycle is
+     no evidence that a payment path stopped being one. Rewrite `budget` with the clamped procedure
+     in protocol 7b — the lower track's figure, or, where that lands at or under `spend.runs`,
+     `spend.runs` plus that track's later-cycle allowance for the cycles remaining, and never above
+     the budget already held. Leave the in-flight workplan's task ceiling alone, and append
+     `track_changed`. List exactly which gates
      failed, which issues must close, and which agents must run. Append `cycle_closed` with
      `duration_ms` (this cycle's `cycle_opened.ts` to now), then `cycle_opened` for `n+1`,
      increment `cycle`, and reset to `pending` **only the gates whose sign-offs step 4 found
