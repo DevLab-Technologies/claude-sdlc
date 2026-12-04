@@ -79,10 +79,14 @@ The protocol core is split; **read `termination.md`, `tracks-and-models.md` from
    gate or open a cycle. If a `minor` file exists at all, somebody broke the floor in protocol
    section 4 — say so, and audit it as the `major` it was never promoted to.
 
-5b. **Spend against budget.** Read `budget` and compute `spend` from the log: cycles closed, and the
-   sum of every `run_usage.tokens` (protocol section 3). State both in your decision whether or not
-   they bear on it, and name how many runs reported no usage, since a token sum missing them reads
-   low. Write the figures back to `state.json` -> `spend`.
+5b. **Spend against budget.** Read `budget` and compute `spend` from the log: cycles closed,
+   `run_complete` events counted, and the sum of every `run_usage.tokens` (protocol section 3).
+   State all three against their ceilings whether or not they bear on the decision, and name how
+   many runs reported no usage, since a token sum missing them reads low — `spend.runs` is the
+   figure that stays honest when they do. Write all three back to `state.json` -> `spend`.
+   Also report **what the spend went on**: the three agents that cost the most, with their run
+   counts. A cycle whose cost sat in one agent is a decomposition or a bus problem, and nobody can
+   see that from a total.
 
 6. **Decide** and write `10-release/cycle-<n>-decision.md`:
    - `ship` — all criteria met. Append `cycle_closed` for the current cycle first — the last
@@ -92,20 +96,31 @@ The protocol core is split; **read `termination.md`, `tracks-and-models.md` from
      `history/events.jsonl` to now (protocol section 3). Write `10-release/release-notes.md`:
      what changed in user terms, deferred items, migration or rollout notes, rollback trigger and
      procedure, and what to watch after release.
-   - `another_cycle` — criteria unmet and `spend.cycles < budget.cycles`. List exactly which gates
+   - `another_cycle` — criteria unmet, `spend.cycles < budget.cycles`, and enough of
+     `budget.runs` is left to finish what you are about to schedule. Count the runs the next cycle
+     needs before you open it: a cycle opened with fewer runs left than it takes to close the
+     gates is an escalation one phase later, with a phase's cost added. **A cycle that closed with zero
+     blockers opened and no `INV` opened drops the track one step** for the cycles that remain
+     (protocol section 8), but **never below `state.json` -> `track_floor`** — a clean cycle is
+     no evidence that a payment path stopped being one. Rewrite `budget` with the clamped procedure
+     in protocol 7b — the lower track's figure, or, where that lands at or under `spend.runs`,
+     `spend.runs` plus that track's later-cycle allowance for the cycles remaining, and never above
+     the budget already held. Leave the in-flight workplan's task ceiling alone, and append
+     `track_changed`. List exactly which gates
      failed, which issues must close, and which agents must run. Append `cycle_closed` with
      `duration_ms` (this cycle's `cycle_opened.ts` to now), then `cycle_opened` for `n+1`,
      increment `cycle`, and reset to `pending` **only the gates whose sign-offs step 4 found
      stale** — a live pass keeps its gate, and resetting it schedules a phase that will re-read
      untouched code and reach the same verdict at full cost. Never open a cycle whose whole
      justification is advisories.
-   - `escalate` — `spend.cycles >= budget.cycles`, a set token budget exhausted, the same issue
-     reopened in three cycles, or
+   - `escalate` — `spend.cycles >= budget.cycles`, `spend.runs >= budget.runs`, a set token budget
+     exhausted, the same issue reopened in three cycles, or
      a contradiction exists that only the human can resolve (conflicting requirements,
      an assumption proven wrong, scope that cannot be met under the constraints). Write
      `history/ESCALATION.md`: what keeps failing, the root cause as best you can determine, what
-     the run has spent, and two or three concrete options with their trade-offs — raising the
-     budget among them where more cycles would plausibly finish the work. You never raise it
+     the run has spent against each ceiling, and two or three concrete options with their
+     trade-offs — raising a budget among them where more cycles would plausibly finish the work,
+     with the run count that would take. You never raise it
      yourself. Set `status: blocked`.
 
 7. **Report to the human** in your reply: the decision, the evidence in three or four
