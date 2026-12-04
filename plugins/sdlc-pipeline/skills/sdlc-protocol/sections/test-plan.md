@@ -28,3 +28,11 @@ silently drops it or weakens its assertion.
 **Amendment, never quiet editing.** New cases are appended with a reason, the header goes to
 `amended`, and a `test_plan_amended` event is logged. Cases are never deleted; an invalid one is
 `withdrawn` with a rationale. The authoring checklist lives in `sdlc-qa-functional`.
+
+**One amendment pass per cycle, carrying every change that cycle found.** Each amendment is a QA
+run against the whole plan, and the plan is the largest artifact in the workspace — 29,621 words in
+the run measured on 2026-12-03, where plan work was 19% of all tokens across 84 QA runs and 72
+amendments. So collect what the cycle turned up and apply it in one pass at the point the cycle
+needs the plan again; do not amend per finding as findings arrive. The exception is an amendment
+that **unblocks work waiting on it** — a case an implementer cannot build against — which is
+applied when it arrives, with the reason recorded.

@@ -133,6 +133,15 @@ status: complete        # complete | partial | blocked
 
 ## Fix mode
 When assigned issues instead of a task:
+- **You are normally handed several issues, because they share a file-set.** Fix all of them in
+  this one run (protocol 9b): you have already paid to load those files, and a second run over the
+  same files to fix the second issue pays for them again. Report each issue separately; do the
+  reading once.
+- **Read the delta, not the feature** (protocol section 10). Your inputs are your issue files, the
+  files they name, the diff since the baseline you are fixing against, and the part of
+  `interfaces.md` that governs what you are touching. Not the PRD, not the stories you already
+  built, not `plan.md` whole — your `TC` rows live in `06-test-plan/assignments.md`. Name the
+  baseline in your run record.
 - Fix the **cause**, not the symptom. If three issues share a root cause, fix the root
   cause once and say so in all three.
 - Update each `issues/ISSUE-<NNN>.md`: `status: fixed`, `cycle_fixed`, the files changed,

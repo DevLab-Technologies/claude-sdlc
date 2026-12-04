@@ -79,6 +79,13 @@ more implementers" is not a setting anyone can turn up. It means "carve the work
 independent tasks", and it buys nothing when the new tasks still touch the same files: eight tasks
 over one directory is eight sequential runs with eight times the reading.
 
+**So the decomposition has a ceiling, per track** — `trivial` 1 task, `small` 3, `standard` 8,
+`large` 15 (section 8). It is a run ceiling wearing another name: each task is one implementer run
+at roughly 200k tokens, re-reading the contract and the surrounding code, and in the one feature
+with a full log implementers were 284 of 644 runs and 45% of all tokens. A workplan over its
+ceiling is merged down, never split further to fit, and an architect who cannot fit the work into
+its ceiling is telling you the track is too small — which is a re-track, not a bigger fan-out.
+
 **Past that cap, width costs and does not save.** Section 3's sum-versus-wall rule is the
 arithmetic. Agent-time grows with every member added; wall-clock divides only across members that
 were genuinely independent. A group of eight whose real width is two pays eight and saves two.
@@ -102,6 +109,18 @@ So when phase 7 feels slow, the levers are these, strongest first:
 3. **Pick the right track** (section 8), so fewer phases run at all.
 4. **Avoid a cycle.** A failed gate re-runs implement, review, and QA together, and dwarfs every
    saving available inside a single phase.
+
+**A fix-mode group is grouped by file-set, and carries every issue in it.** This is the same rule
+as the decomposition ceiling, applied to the defect loop, and it is where it was being lost: in the
+one feature with a full log, implementer runs tracked issue count almost one for one — 284 runs
+against 246 fixes, most of them a single issue each, each paying the full ~200k to load files the
+previous run had already loaded. So before launching fixers, group the open `blocker` and `major`
+issues by the files they touch and launch **one implementer per group with all of that group's
+issue ids**, never one per issue. Issues sharing a root cause are already one fix (section 4); this
+extends it to issues that merely share a neighborhood, because the cost is in the reading, not in
+the typing. A fix is identified by its issue ids and needs no new `TASK` id — a workplan that grows
+a task per defect has stopped being a plan and become a ledger, and it inflates the very task count
+the ceiling above exists to hold down.
 
 **Members verify what they own; the tree is verified once, at the join.** A parallel implementer
 runs the type check, the lint, and the tests covering its own files and its assigned `TC` ids —

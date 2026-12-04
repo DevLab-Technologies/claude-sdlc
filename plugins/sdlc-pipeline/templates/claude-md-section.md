@@ -61,9 +61,11 @@ definition names.
 Implementation, then review, then functional QA, then UI QA, then the release gate. Failures
 become issues, issues get triaged to the right role, root causes get proven, fixes get
 verified in the same cycle, and the loop repeats until every gate passes together — or until
-`budget.cycles` — one per track, three on a standard feature — at which point it escalates to a
-human with options and its spend so far, instead of spinning. `minor` and `nit` findings are
-reported and never block a release.
+the feature's `budget` runs out — `cycles` (three on a standard feature) or `runs` (sixty), both
+from the track, checked at every phase boundary — at which point it escalates to a human with
+options and its spend so far, instead of spinning. A run is the unit of spend here, at roughly
+200k tokens each, and the run ceiling is the one that usually bites first. `minor` and `nit`
+findings are reported and never block a release.
 
 ## Non-negotiables
 

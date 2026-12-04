@@ -92,8 +92,8 @@ feature attached — same layouts, no gate to set.
   "slug": "user-auth", "title": "…", "created": "2026-08-10",
   "phase": "09-qa", "cycle": 2,
   "track": "standard",
-  "budget": { "cycles": 3, "tokens": null },
-  "spend": { "cycles": 1, "tokens": 4120000 },
+  "budget": { "cycles": 3, "runs": 60, "tokens": 12000000 },
+  "spend": { "cycles": 1, "runs": 22, "tokens": 4120000 },
   "status": "in_progress",
   "gates": { "intake": "passed", "research": "skipped", "product": "passed",
     "design": "passed", "figma-design": "passed", "ux-audit": "passed",
@@ -110,7 +110,10 @@ Gates: `pending` | `passed` | `failed` | `skipped`. A `skipped` gate needs a rec
 Status: `in_progress` | `awaiting_human` | `blocked` | `ready_to_ship` | `shipped`.
 Track: `trivial` | `small` | `standard` | `large` — see section 8, `sections/tracks-and-models.md`.
 `budget` is what this feature may spend and `spend` is what it has spent — section 7a
-(`sections/termination.md`), which also says why `budget.cycles` replaced `max_cycles`.
+(`sections/termination.md`), which also says why `budget.cycles` replaced `max_cycles` and why
+`budget.runs` is the ceiling that actually binds. All three keys of `budget` come from the track
+(section 8); `spend.runs` counts `run_complete` events and is honest even where token usage went
+unreported.
 `issues` counts what has an `ISSUE` file — `blocker` and `major` only; `advisories` is the `minor`
 and `nit` total (section 4). Separate keys, so an advisory total can never be read as open defects.
 `design_version`: the published Figma design version number, or `null` when there is none — see
@@ -133,7 +136,11 @@ Events: `phase_start`, `run_complete`, `run_usage`, `question_asked`, `question_
 `issue_triaged`, `investigation_started`, `investigation_complete`, `root_cause_found`,
 `issue_fixed`, `issue_verified`, `issue_reopened`, `adr_recorded`, `test_plan_approved`,
 `test_plan_amended`, `figma_version_published`, `figma_drift_detected`, `figma_conflict_opened`,
-`gate_passed`, `gate_failed`, `cycle_opened`, `cycle_closed`, `escalated`, `shipped`.
+`gate_passed`, `gate_failed`, `cycle_opened`, `cycle_closed`, `track_changed`, `escalated`,
+`shipped`.
+
+`track_changed` carries `from`, `to`, the new `budget`, and the reason — a re-track upward, or the
+one evidence-based downgrade section 8 allows.
 
 **Timing rides on the same bracket, for free.** You already write `phase_start` before working and
 `run_complete` after — this is the only extra step:
@@ -274,6 +281,31 @@ and a desk that stopped without saying so is drawn as one still working. Append 
 when you write the file and `question_answered` when it is answered, both carrying the `seq`, so
 the floor can time the wait from the ask rather than from the file's mtime.
 
+**Answering is a run, and the bus is where this pipeline quietly spends most of its money.** An
+answer means relaunching the owning agent against a workspace that by phase 7 is a quarter of a
+million tokens — around 130k tokens to write one paragraph. In the live run measured on 2026-12-03,
+18 questions consumed 43% of 4.76M tokens before a line of code existed: the product owner ran
+eight times, four of them inside one hour, each answering a single message. Three rules, and they
+bind the addressee and the orchestrator, not the asker:
+
+1. **A non-blocking question never launches a run of its own.** It queues. The addressee answers
+   every open message addressed to it in **one flush pass** — folded into its next scheduled run
+   where it has one, and otherwise as a single flush run per phase. Asking is cheap and stays
+   cheap; answering one at a time is what costs.
+2. **The orchestrator answers from the artifact where the artifact already answers — and only
+   where it can quote the line.** It holds the paths and can read them, so a question already
+   settled in a file it can open gets answered from that file, **quoting the line and citing
+   `path:line`** in `## Answer`. Anything short of a quotable line is not an answer it may give:
+   paraphrase, inference, and "this is probably covered by" all route to the owning agent, as does
+   every question whose answer would **change** an artifact. That is a decision, and decisions
+   belong to whoever owns the file.
+3. **Four open questions from one agent in one phase is the cap.** Past it, stop asking and say so:
+   that many unknowns is a specification that is not finished, which the orchestrator resolves with
+   the human or by sending the phase back — never by a fifth round trip. Record the cap being hit.
+
+A `blocking: true` question is exempt from rule 1 only — it stops the asker, so it is answered when
+it arrives. Rules 2 and 3 still apply to it.
+
 ## 6. ADRs
 
 `docs/adr/NNNN-kebab-title.md` from the template, one decision each, for anything expensive to
@@ -336,11 +368,25 @@ them. Write less, without cutting substance:
   `## Advisories (minor, nit)`. They are not issues (section 4), and prose spent on them is paid
   for twice: once writing it, once by the synthesizer reading five reports of it.
 - `## What is solid` is at most three bullets, and only where it changes someone's behavior.
-- **Cycle 2 and later: review the delta only.** Read the diff since the last cycle and the issues
-  from it — not the whole feature again. Say in your sign-off that you reviewed the delta and name
-  the baseline.
+- **Cycle 2 and later: read the delta only — every agent, not just reviewers.** Read the diff since
+  the last cycle and the issues from it, not the whole feature again, and say which baseline you
+  read against. Reviewers name it in the sign-off; everyone else names it in the run record. This
+  binds the producers hardest, because they are where the spend is: a fix-mode implementer reads
+  its issues, the files those issues name, and the part of `interfaces.md` that governs them — not
+  the PRD, not the full contract, not the stories it already built. A QA re-run reads the cases it
+  must re-execute and the diff that made them stale. Re-reading a document that has not changed
+  since the run that already read it is the single most expensive habit available to an agent in
+  this pipeline, and it looks like diligence from the inside.
 - Omit a section rather than filling it with "none" — except `## Not covered`, which is always
   required, because an absent limits section reads as no limits.
+- **An artifact over ~3,000 words opens with `## Binding decisions`: at most twenty lines, each one
+  a decision a downstream agent must honor, with a pointer into the body.** Long artifacts are read
+  far more often than they are written — `interfaces.md` and `plan.md` are read by every implementer
+  and every lens — and most of those readers need the decisions, not the prose. In the run measured
+  on 2026-12-03 the workspace reached 199,000 words with `06-test-plan/plan.md` alone at 29,621 of
+  them, and the mean run read 164k tokens. The header is what lets a reader stop after twenty lines
+  and still be bound correctly. It is not a summary: anything in it is authoritative, and anything
+  the body contradicts is a defect in the artifact.
 
 ## 11. Rules for every agent
 
@@ -348,7 +394,15 @@ them. Write less, without cutting substance:
   lint, type check, test, and dev-server commands. Use them verbatim; a guessed command produces a
   false failure, worse than no result. Missing? Say so and tell the human to run `/sdlc-init`.
 - Read `state.json` and your declared inputs. Read the named files, not the whole workspace —
-  reading what you do not need is the most common way a run gets expensive.
+  reading what you do not need is the most common way a run gets expensive. **And read the part of
+  a named file that is yours**: a `## Binding decisions` header (section 10) where the decisions are
+  all you need, your own rows of a table rather than the table, `06-test-plan/assignments.md`
+  rather than all of `plan.md`. Read a long artifact whole only when your job is to judge it.
+  **This is a floor, not a wall — exactly as section 0 treats the protocol's own sections.** If
+  what you were handed is not enough to do the job honestly, read further and record in your run
+  record what you read and why. A starved agent writes a confidently wrong artifact and the audit
+  pays for it several times over; a recorded over-read is how a bad input list gets found and
+  fixed.
 - Stay in your lane. Implementers do not rescope, designers do not change requirements, reviewers
   do not fix beyond section 7, and only the release gate declares readiness.
 - Write files, not just prose in your reply. Your reply is a summary; the files are the work.

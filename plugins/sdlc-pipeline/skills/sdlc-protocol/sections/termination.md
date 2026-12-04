@@ -45,28 +45,54 @@ An unbounded pipeline is not a careful one; it is one that cannot say what a ver
 `state.json` carries a `budget`, written at setup and never raised silently:
 
 ```json
-"budget": { "cycles": 3, "tokens": null },
-"spend":  { "cycles": 2, "tokens": 4120000 }
+"budget": { "cycles": 3, "runs": 60, "tokens": 12000000 },
+"spend":  { "cycles": 2, "runs": 41, "tokens": 7980000 }
 ```
 
 - **`cycles`** comes from the track: `trivial` 1, `small` 2, `standard` 3, `large` 5. This replaces
   `max_cycles`, which said the same thing without saying what it was for.
-- **`tokens`** is optional and project-set. Leave it `null` when nobody has set one — then the spend
-  is still reported, just without a verdict against it. An invented ceiling is worse than none.
-- **`spend`** is the truth from the log: cycles closed, and the sum of every `run_usage.tokens`
-  (protocol section 3). Runs that reported no usage are counted as runs and excluded from the token
-  sum, which the report must say, because a spend figure missing half its runs reads as a low one.
+- **`runs`** comes from the track too: `trivial` 6, `small` 20, `standard` 60, `large` 120. **It is
+  the ceiling that actually binds.** An agent run is the unit this pipeline spends in — one run is
+  one agent reading its inputs, working, and writing its artifacts, and it costs around 200k tokens
+  whatever it was launched for. A cycle budget cannot bound that, because the largest cycle is
+  cycle 1: in the one feature with a full log, cycle 1 alone was 183 of 644 runs, and `cycles` was
+  never reached in a way that stopped anything. Count runs the way you count cycles.
+  Each figure is that track's phase list costed out, so you can check it rather than trust it:
+  `standard` is about 34 runs for cycle 1 — intake, three researchers, product with its two critics,
+  design, figma, audit, architecture, the four-run test-plan loop, eight implementers, the
+  seven-run review fan-out, QA, UI QA, release — plus roughly 13 for each later cycle, which is
+  three cycles and no slack for a fourth. The ceiling and the cycle count describe the same
+  pipeline; that is why hitting either one escalates.
+- **`tokens`** is the run ceiling priced at the measured ~200k per run: `trivial` 1.2M, `small` 4M,
+  `standard` 12M, `large` 24M. A project may set its own figure instead, and `null` means somebody
+  deliberately removed the ceiling — then spend is still reported, just without a verdict. Leaving
+  it `null` by default was the hole this fills: a budget nobody wrote is a budget nobody can exceed.
+- **`spend`** is the truth from the log: cycles closed, `run_complete` events counted, and the sum
+  of every `run_usage.tokens` (protocol section 3). Runs that reported no usage still count as runs
+  and are excluded from the token sum, which the report must say, because a spend figure missing
+  half its runs reads as a low one. **`spend.runs` is therefore the honest number even when token
+  reporting is patchy** — which is exactly why the run ceiling, not the token one, is the limit that
+  escalates.
 
 The release gate reports spend against budget in every cycle decision, whether or not it matters to
-that decision. A cost nobody states is a cost nobody manages.
+that decision, and **the orchestrator reports it at every phase boundary** — a ceiling a human
+learns about when it is hit was never a ceiling. At 80% of the run budget, say so plainly and say
+what is left to run; a feature that will not fit is better known at phase 7 than at cycle 3.
 
-**Escalation instead of spinning.** If `spend.cycles >= budget.cycles`, or a token budget is set and
-exhausted, or the same issue has reopened in three cycles, or a contradiction exists that only a
-human can resolve — conflicting requirements, an assumption proven wrong, scope unreachable under
-the constraints — do not open another cycle. Set `status: blocked`, append `escalated`, and write
+**Escalation instead of spinning.** If `spend.cycles >= budget.cycles`, or `spend.runs >=
+budget.runs`, or a token budget is set and exhausted, or the same issue has reopened in three
+cycles, or a contradiction exists that only a human can resolve — conflicting requirements, an
+assumption proven wrong, scope unreachable under the constraints — do not open another cycle, and
+do not launch another agent. Set `status: blocked`, append `escalated`, and write
 `history/ESCALATION.md`: what keeps failing, the root cause as best it is known, what the run has
-spent, and two or three concrete options with their trade-offs. Raising the budget is a legitimate
-option for a human to choose; it is never one the pipeline takes for itself.
+spent against each ceiling, and two or three concrete options with their trade-offs. Raising a
+budget is a legitimate option for a human to choose; it is never one the pipeline takes for itself.
+
+**The run ceiling binds mid-phase, which the cycle ceiling never did.** Hitting it inside phase 7
+or phase 8 means stopping with work unfinished — so stop there rather than finishing the phase
+"since we are nearly done". Write what the launched agents returned, name what never ran, and
+escalate. An honest half-built feature with a stated cost is a result a human can act on; the same
+feature at four times the budget is not.
 
 Never pass a gate to end a loop. A pipeline that is honestly stuck is a useful result; a green light
 nobody earned is the expensive failure. **And never open a cycle for findings criterion 5 says do

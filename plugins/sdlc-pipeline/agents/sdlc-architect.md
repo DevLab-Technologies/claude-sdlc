@@ -62,12 +62,23 @@ definition_of_done:
    Tasks must be sized so one implementer finishes one task in one pass, and the `parallel_with`
    sets must be genuinely conflict-free at the file level.
 
-   **Maximize the parallel sets.** Every `depends_on` you write costs a serial step, so justify each
-   one: is it a real dependency — the second task cannot compile or cannot be tested without the
-   first — or is it an artifact of how you carved the work up? A dependency you created by choosing a
-   decomposition is not a real dependency, and re-carving to remove it is part of your job. Two
-   tasks touching one file is a real conflict; two tasks a single person would naturally do in order
-   is not.
+   **The task count has a ceiling, and it is the largest single cost decision you make**:
+   `trivial` 1, `small` 3, `standard` 8, `large` 15 (protocol section 8). Phase 7 launches one
+   implementer per task, and each costs roughly 200k tokens re-reading the contract and the code
+   around it — implementers were 45% of every token the one fully-logged feature spent. So carve
+   the **coarsest** tasks that are still conflict-free: one task per area of the codebase one
+   engineer would take on in one sitting, not one per file, per endpoint, or per story. Over the
+   ceiling, merge; never split to get under it, which is the same work in more runs. If the work
+   genuinely cannot fit, say so and ask the orchestrator to re-track upward — the ceiling is a
+   statement about the track, not about your judgment.
+
+   **Then maximize the parallel sets within that count.** Every `depends_on` you write costs a
+   serial step, so justify each one: is it a real dependency — the second task cannot compile or
+   cannot be tested without the first — or is it an artifact of how you carved the work up? A
+   dependency you created by choosing a decomposition is not a real dependency, and re-carving to
+   remove it is part of your job. Two tasks touching one file is a real conflict; two tasks a
+   single person would naturally do in order is not. Note the order these two rules come in:
+   independence is how you arrange the tasks you have, never a reason to have more of them.
 
 5. **Write `05-architecture/test-strategy.md`**: what is unit vs integration vs e2e, what
    must be tested and what deliberately need not be, fixtures and seed data, and the

@@ -112,8 +112,10 @@ the agents that actually died — a half-finished fan-out re-runs the missing le
 A **gate** passes only when the artifact proving it exists — the orchestrator is told never to
 mark a gate from an agent's summary. A **cycle** is one pass of implement → review → QA → UI QA;
 failures become issues, issues get triaged by cause, and the loop repeats until all gates pass
-together or `max_cycles` is hit, at which point it writes an escalation with options instead of
-spinning.
+together or the feature's `budget` runs out, at which point it writes an escalation with options
+instead of spinning. The budget comes from the track and is checked at every phase boundary:
+`cycles`, `runs`, and `tokens`. **Runs is the ceiling that binds** — an agent run costs roughly
+200k tokens whatever it was launched for, and the largest cycle is cycle 1.
 
 Work runs in parallel wherever it is genuinely independent, and the pipeline is checked periodically
 for places that claimed to parallelize but didn't:
@@ -233,11 +235,19 @@ second opinion. It should only cost that when the change warrants it.
 | `trivial` | copy, config, a constant, a dependency bump | intake, implement, review, release | correctness only |
 | `small` | one contained change, no new surface or data | + product, test-plan, qa | correctness + the one lens it touches |
 | `standard` | a normal feature | all | all five |
-| `large` | new subsystem, migration, auth/payments/data model | all, higher `max_cycles` | all five + a second security pass |
+| `large` | new subsystem, migration, auth/payments/data model | all | all five + a second security pass |
 
-Two rules stop that becoming a quality hole: escalation is free and always upward — any agent that
-finds the track too small says so and it re-tracks — and **security, authorization, payments,
-migrations, and personal data are `standard` at minimum whatever the diff size**.
+Each track carries its own ceilings — `trivial` 1 cycle and 6 runs, `small` 2 and 20, `standard` 3
+and 60, `large` 5 and 120 — plus a ceiling on how finely the architect may carve phase 7, since
+every task is one implementer run.
+
+Three rules stop that becoming a quality hole. Escalation is free — any agent that finds the track
+too small says so and it re-tracks upward. A cycle that closes with no blocker opened and no
+investigation opened drops the track one step, which is the only downgrade and is never silent. And **a change that
+defines or alters an authorization check, a payment path, a migration, or personal-data handling is
+`standard` at minimum whatever the diff size** — one that merely calls through such a path keeps
+its own track and gets the security lens over the files it touched, because in a payments codebase
+a rule that reads "touches" puts every feature on `large`.
 
 **The larger lever is which model runs each phase, and it is independent of the track.** The line is
 whether an agent forms a judgment nobody else will re-form. Producers whose output is then audited by
@@ -297,7 +307,7 @@ track (protocol section 9b).
 
 - Drop the performance and test lenses from the fan-out for internal tooling — you lose N+1 and
   unbounded-growth detection, and the check that tests assert what the plan required.
-- Lower `max_cycles` so it escalates to you sooner instead of iterating.
+- Lower `budget.runs` or `budget.cycles` so it escalates to you sooner instead of iterating.
 - Move a lens to a cheaper model in its agent file. This is the last lever to reach for, not the
   first: the producers are already cheap, and a lens earns its cost on subtle findings, which is
   exactly what gets lost first. If the budget is the problem, drop the track instead.
@@ -366,7 +376,7 @@ Every agent is a plain markdown file in
   parallel constraints from protocol section 9.
 - **The gate criteria in the `sdlc-protocol` skill are where a team's real standards belong.**
   Tighten them there and every agent inherits the change.
-- Tune `max_cycles` per feature; lower it for exploratory work so it escalates sooner.
+- Tune `budget` per feature; lower `runs` for exploratory work so it escalates sooner.
 
 Validate before you publish a fork — a malformed manifest breaks the install for everyone:
 

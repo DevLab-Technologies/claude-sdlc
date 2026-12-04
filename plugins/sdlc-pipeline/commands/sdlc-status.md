@@ -9,7 +9,9 @@ For each feature, read `state.json`, `history/events.jsonl`, `issues/*.md`,
 `11-investigations/*.md`, and `bus/*.md`, then present:
 
 ## <title> (`<slug>`)
-- **Position** — phase, cycle `n` of `budget.cycles`, `track`, status, and `spend` against `budget`
+- **Position** — phase, cycle `n` of `budget.cycles`, `track`, status, and `spend` against
+  `budget` on all three ceilings: cycles, **runs**, and tokens. Lead with runs — it is the ceiling
+  that binds and the one that stays honest when token usage went unreported
 - **Gates** — a single line: `intake ok | research ok | product ok | design ok | figma-design skip | ux-audit ok | architecture ok | implementation ok | review FAILED | qa - | ui-qa - | release -`
 - **Issues** — counts by status; list every open blocker and major with its id,
   title, owner role, and whether it has a proven root cause

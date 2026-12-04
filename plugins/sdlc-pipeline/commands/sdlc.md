@@ -78,18 +78,27 @@ before.
 
 ## Pick the track before running anything
 
-Read protocol section 8 and choose `trivial` | `small` | `standard` | `large`, then record it and
-its `budget.cycles` in `state.json`, and state both in your first reply with the reason. The budget
-is the ceiling this run escalates at rather than spending past (protocol 7a) — say it out loud at
-the start, because a human who learns the ceiling when it is hit learns it too late. Re-track
-upward and you rewrite the budget with it. Running the full pipeline on a copy
-change costs time and money without buying quality; running the trivial track on an auth change is
-the mistake that matters.
+Read protocol section 8 and choose `trivial` | `small` | `standard` | `large`, then record it with
+its full `budget` — `cycles`, `runs`, `tokens`, all three from the track — in `state.json`, and
+state all of it in your first reply with the reason. The budget is the ceiling this run escalates
+at rather than spending past (protocol 7a) — say it out loud at the start, because a human who
+learns the ceiling when it is hit learns it too late. **`budget.runs` is the one that binds**: an
+agent run costs around 200k tokens whatever it was launched for, the largest cycle is cycle 1, and
+a cycle count has never stopped anything. Re-track in either direction and you rewrite the whole
+budget with it.
 
-Judge on **what the change touches**, not how large it sounds. Then apply the two hard rules:
-security, authorization, payments, migrations, and personal data are `standard` at minimum whatever
-the diff size; and any agent that finds the track too small says so and you re-track **upward**
-immediately, recording the escalation. Never silently downgrade.
+Judge on **what the change touches**, not how large it sounds. Then apply the hard rules as section
+8 states them, which is narrower than "touches": a change that *defines or alters* an authorization
+check, a payment path, a migration, or personal-data handling is `standard` at minimum whatever the
+diff size — one that merely calls through such a path keeps its own track and gets the security lens
+over the files it touched. Record which reading you applied. Any agent that finds the track too
+small says so and you re-track **upward** immediately. The one downgrade is the evidence-based one: a cycle
+that closed with zero blockers opened and no investigation opened drops the track a step for the
+cycles that remain. Never downgrade silently, and never for expedience — append `track_changed`
+with the two counts that justified it.
+
+Running the full pipeline on a copy change costs time and money without buying quality; running the
+trivial track on an auth change is the mistake that matters.
 
 For `trivial` and `small`, skip phases per protocol section 8 and mark each skipped gate `skipped`
 with the reason — an unexplained skip is indistinguishable later from an oversight.
@@ -104,11 +113,15 @@ the whole workspace reads the whole workspace, which is the most common way a ru
 frontmatter already carries the right default — producers that get independently audited run cheaper,
 the auditors and the architect run stronger. Do not second-guess a default per phase. Override only:
 
-- **up to `opus`** for every producer, when and only when the track is `large`.
+- **up to `opus`** on the `large` track, for the four producers whose artifact binds somebody else:
+  `sdlc-product-owner`, `sdlc-ux-designer`, `sdlc-qa-functional` in plan mode, and
+  `sdlc-implementer`. **Not** intake, the three researchers, or the figma designer — section 8a
+  says why the escalation used to cover all of them and why it no longer does.
 - **down to `sonnet`** for the two mechanical sub-steps — the review lead's **verify** mode, and
   `sdlc-qa-ui` when it is only re-checking previously failed screens. Apply this one *after* the
-  escalation above, which is the only case where it changes anything for `sdlc-qa-ui`: on every
-  other track that agent already defaults to `sonnet`.
+  escalation above.
+
+Never downgrade an auditor.
 
 After each agent returns, read the gate it wrote — trust the artifacts, not the agent's summary — and
 only then proceed.
@@ -144,6 +157,22 @@ Rules for the sequence:
   concurrently all log the same agent, phase and cycle; the task id is the only thing that says
   which one built which task.
 - **Stop at a failed gate.** Never run a downstream phase on a failed upstream gate.
+- **Check spend against budget at every phase boundary, and report it.** Count `run_complete`
+  events into `spend.runs`, sum `run_usage.tokens` into `spend.tokens`, write both back, and say in
+  your phase report where the run stands against `budget.runs`. At 80% say so plainly along with
+  what is left to run. At the ceiling, **escalate rather than launching the next agent** — protocol
+  7b, which also says to stop mid-phase rather than finishing one "since we are nearly done". A
+  budget checked only at cycle close is a budget that cannot see cycle 1, which is the largest
+  cycle there is.
+- **Answer the bus cheaply — this is the biggest single cost you control** (protocol section 5).
+  A non-blocking question never gets a run of its own: queue it and let the owning agent clear
+  every message addressed to it in one flush pass, folded into its next scheduled run where there
+  is one. Where the answer is already written in a file you can open, **answer it yourself by
+  quoting that line** with its `path:line`; anything you would have to paraphrase or infer, and
+  anything whose answer would change an artifact, routes to the owning agent. Four open questions from one agent in one phase is the cap — past it the specification
+  is unfinished, and you resolve that with the human or by sending the phase back, not with a fifth
+  relaunch. Relaunching an agent against a quarter-million-token workspace to write one paragraph
+  cost 43% of the tokens in the run measured on 2026-12-03.
 - **Phase 3b runs after phase 4 passes, not alongside it.** The two look independent — both read
   `03-design/*.md` and write different files — but they collide on two of protocol section 9's
   hazards: each opens global `ISSUE-<NNN>` files with no synthesizer between them to allocate ids,
@@ -190,8 +219,10 @@ Rules for the sequence:
   is not a review finding and gets no `ISSUE` id: you fail the **implementation** gate, record
   `gate_failed` naming the files it points at, re-launch the implementers who own them, and re-run
   the join when they return. Do not fan out the review.
-- **Fan-out width comes from the workplan, not from you** (protocol section 9b). There is no dial
+- **Fan-out width comes from the workplan, not from you, and the workplan has a ceiling** (protocol
+  section 9b): `trivial` 1 task, `small` 3, `standard` 8, `large` 15. There is no dial
   for "more implementers": the count is one per task, and only `parallel_with` tasks run together.
+  A workplan over its ceiling goes back to the architect to be **merged**, never split further.
   More tasks over the same files is slower than fewer, and a group wider than the work's real
   independence pays for every member while saving only on the independent ones. If phase 7 needs to
   be shorter, that is a message to the architect about the decomposition — and before any of it,
@@ -274,7 +305,12 @@ fixed in a loop, or allowed to open a cycle.
    cluster. Wait for proven root causes.
 3. **Deduplicate by root cause.** If several issues share one `INV`, assign them to a
    single implementer as one fix.
-4. Launch implementers in fix mode, grouped so no two touch the same files.
+4. Launch implementers in fix mode, **grouped by file-set, each carrying every issue in its
+   group** — so no two touch the same files, and no issue gets a run to itself. One run per issue
+   is how the fully-logged feature reached 284 implementer runs against 246 fixes, each paying the
+   full cost to load files the previous run had already loaded (protocol 9b). A fix is named by its
+   issue ids and gets **no new `TASK` id**; a workplan that grows a task per defect has become a
+   ledger.
 5. Re-run review, QA, and UI QA **in the same cycle** against the new code — each of them whose
    sign-off the fixes made stale, which on a narrow fix may be one of the three. A gate whose
    `commit_or_files` scope the fixes never touched keeps its pass (protocol 7a criterion 2), and
