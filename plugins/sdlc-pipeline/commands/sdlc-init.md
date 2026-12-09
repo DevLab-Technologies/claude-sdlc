@@ -55,7 +55,10 @@ The protocol core is all you need; read from its `sections/` directory only if t
        advisory database; `semgrep --config auto` fetches rules). A project that forbids that
        network use records the tool as `disabled` rather than a command.
 
-     Write `none installed` when nothing was found. That is an answer, not a blank.
+     Write `none installed` when nothing was found. That is an answer, not a blank. The review lead
+     checks the recorded command before running it and refuses one that does not start with one of
+     the three tool names, or a `gitleaks` one without `--redact`, so a hand-edited table cannot
+     route around these rules.
 
    Write this to `.sdlc/project-conventions.md`. Every agent reads it, so **be exact about
    commands** — a wrong test command makes QA report false failures. Where you could not

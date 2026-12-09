@@ -89,6 +89,42 @@ test("the same gitleaks command with --redact is accepted", () => {
   assert.equal(validate(d).status, 0);
 });
 
+const LEAD = "plugins/sdlc-pipeline/agents/sdlc-review-lead.md";
+
+test("the lead no longer refusing a gitleaks command without --redact is reported", () => {
+  const d = tree();
+  edit(d, LEAD, (s) => s.replace(/command lacks --redact/g, "command is wrong"));
+  assert.match(msgs(validate(d), "scanners"), /refuse a recorded gitleaks command/);
+});
+
+test("the lead no longer checking the scanner binary name is reported", () => {
+  const d = tree();
+  edit(d, LEAD, (s) => s.replace(/osv-scanner/g, "other-tool"));
+  assert.match(msgs(validate(d), "scanners"), /first word against semgrep, gitleaks and osv-scanner/);
+});
+
+test("the lead running scanners with no security lens is reported", () => {
+  const d = tree();
+  edit(d, LEAD, (s) => s.replace(/no security lens/g, "no lens"));
+  assert.match(msgs(validate(d), "scanners"), /security lens does not run/);
+});
+
+test("the lead running scanners at the implementation join is reported", () => {
+  const d = tree();
+  edit(d, LEAD, (s) => s.replace(/implementation join/g, "implementation step"));
+  assert.match(msgs(validate(d), "scanners"), /implementation join/);
+});
+
+test("an agent with no desk, no gate and no NO_DESK entry is an error", () => {
+  const d = tree();
+  const src = path.join(d, "plugins/sdlc-pipeline/agents/sdlc-intake.md");
+  fs.writeFileSync(path.join(d, "plugins/sdlc-pipeline/agents/sdlc-newbie.md"),
+    fs.readFileSync(src, "utf8").replace(/sdlc-intake/g, "sdlc-newbie"));
+  const r = validate(d);
+  assert.equal(r.status, 1);
+  assert.match(msgs(r, "roster"), /sdlc-newbie.*no desk and no gate mapping/);
+});
+
 test("dropping scanners from one of the three files that share the contract is reported", () => {
   const d = tree();
   edit(d, "plugins/sdlc-pipeline/agents/sdlc-review-security.md", (s) => s.replace(/scanner/gi, "tool"));

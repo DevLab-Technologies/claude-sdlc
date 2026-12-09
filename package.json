@@ -6,7 +6,7 @@
   "engines": { "node": ">=18.17" },
   "scripts": {
     "validate": "node scripts/validate.mjs",
-    "test": "node --test tests/build-floor.test.mjs",
+    "test": "node --test tests/build-floor.test.mjs tests/validate.test.mjs",
     "check": "node scripts/validate.mjs && npm test"
   }
 }

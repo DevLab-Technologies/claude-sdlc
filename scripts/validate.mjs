@@ -270,6 +270,20 @@ function checkScanners() {
       err(c, `${p} no longer mentions scanners, but init records them, the lead runs them and the security lens reads them — all three or none`);
     }
   }
+  // The rules that matter must hold where the command is EXECUTED. Writing them
+  // into /sdlc-init alone guards the author of the conventions file, not the run:
+  // a hand-edited table or an older init is executed by the lead as recorded.
+  const lead = read(path.join(PLUGIN, "agents", "sdlc-review-lead.md"));
+  const leadRules = [
+    [/command lacks --redact/, "refuse a recorded gitleaks command that lacks --redact (`not run: command lacks --redact`)"],
+    [/semgrep[\s\S]{0,40}gitleaks[\s\S]{0,40}osv-scanner/, "check a recorded command's first word against semgrep, gitleaks and osv-scanner before running it"],
+    [/no security lens/, "skip scanners when the security lens does not run this cycle"],
+    [/implementation join/, "skip scanners when launched as the implementation join"],
+  ];
+  for (const [re, what] of leadRules) {
+    if (!re.test(lead)) err(c, `agents/sdlc-review-lead.md must ${what}`);
+  }
+
   // A gitleaks report is written into the feature workspace, which is committed.
   // Unredacted, it copies the secret it found into git history.
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) =>
