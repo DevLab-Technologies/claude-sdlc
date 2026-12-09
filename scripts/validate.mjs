@@ -207,7 +207,7 @@ function checkRoster(agentIds) {
   for (const a of agents) {
     if (NO_DESK.has(a)) continue;
     if (!gated.has(a) && !desks.has(a) && ![...desks].some((d) => deskAgent(d) === a)) {
-      warn(c, `agent "${a}" has no desk and no gate mapping in the Pipeline Floor (add it, or list it in NO_DESK)`);
+      err(c, `agent "${a}" has no desk and no gate mapping in the Pipeline Floor (add it to build-floor.mjs and pipeline-floor.html, or list it in NO_DESK)`);
     }
   }
 

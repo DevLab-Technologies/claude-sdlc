@@ -10,28 +10,29 @@ entries collect under **Unreleased** until a release is cut.
 
 - `scripts/validate.mjs` — structural checks that `claude plugin validate` does not make: manifests,
   agent and command frontmatter, protocol section files, `${CLAUDE_PLUGIN_ROOT}` paths, the agent
-  roster held in `build-floor.mjs` and `pipeline-floor.html`, the event vocabulary, relative links,
-  and names the protocol has retired. Run it with `npm run validate`. (@AbdLAzeem)
-- `tests/build-floor.test.mjs` — twelve behaviour tests that drive `build-floor.mjs` over fixture
+  roster held in `build-floor.mjs` and `pipeline-floor.html` (an agent with no desk, no gate mapping
+  and no `NO_DESK` entry is an error), the event vocabulary, relative links, and names the protocol
+  has retired. Run it with `npm run validate`. (@AbdLAzeem)
+- `tests/build-floor.test.mjs` — thirteen behaviour tests that drive `build-floor.mjs` over fixture
   workspaces: run pairing, interrupted runs, parallel wall-clock versus sum-time, token attribution,
-  prototype-key agent ids, corrupt log lines, blocking questions, and the command-line flags. Run
-  them with `npm test`. (@AbdLAzeem)
+  prototype-key agent ids, corrupt log lines, blocking questions, and the command-line flags. The
+  server tests bind port 0 and read the port back, so they cannot collide. Run them with
+  `npm test`. (@AbdLAzeem)
 - `.github/workflows/ci.yml` — runs both checks on Node 18, 20 and 22 for every push to `main` and
-  every pull request. (@AbdLAzeem)
-- `--host <addr>` for `build-floor.mjs --serve`, so the floor can be kept on this machine with
-  `--host 127.0.0.1`. The default is unchanged: every interface, so a phone on the same network can
-  open it. Serving without `--host` now prints a one-line note saying so. (@AbdLAzeem)
+  every pull request. It starts running once it is on `main`. (@AbdLAzeem)
+- `--host <addr>` for `build-floor.mjs --serve`. Passing a non-loopback address prints a note that
+  the floor has no login. (@AbdLAzeem)
 
-### Fixed
+### Changed
 
-- `README.md` and `docs/sdlc/README.md` named `max_cycles` in five places. The protocol replaced it
-  with `budget.cycles` (section 7b), so those instructions pointed at a field that does not exist.
-  (@AbdLAzeem)
+- `build-floor.mjs --serve` now listens on `127.0.0.1` by default instead of every interface. The
+  floor shows feature titles, tasks and open questions with no authentication in front of it. To open
+  it from a phone, pass `--host 0.0.0.0` on a network you trust. (@AbdLAzeem)
 
 ### Documentation
 
 - Contributing now lists `npm run check` beside `claude plugin validate`, and `/sdlc-visualize`
-  documents `--host`. (@AbdLAzeem)
+  documents `--host` and the loopback default. (@AbdLAzeem)
 
 ### Known gaps found, not changed here
 

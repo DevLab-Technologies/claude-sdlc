@@ -2231,6 +2231,8 @@ function attachSse(req, res, first, sessions) {
 // watcher poll window, so a move-aside-and-back rewrite is never seen as a removal.
 const MISSING_GRACE_MS = 2000;
 
+const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+
 function serve(root, focus, port, host) {
   const tplFloor = path.join(HERE, "pipeline-floor.html");
   const tplHome = path.join(HERE, "pipeline-home.html");
@@ -2384,21 +2386,24 @@ function serve(root, focus, port, host) {
     notFound(res);
   });
 
-  // No --host keeps the long-standing behaviour: Node listens on every
-  // interface, which is what lets a phone on the same network open the floor.
-  // Pass --host 127.0.0.1 to keep the floor on this machine only.
+  // Loopback unless told otherwise. The floor shows feature titles, tasks and
+  // open questions and has no authentication in front of it, so reaching it from
+  // another device is a decision, not a default: pass --host 0.0.0.0 for a phone.
+  const bindHost = host || "127.0.0.1";
   const onListening = () => {
-    const base = `http://localhost:${port}`;
+    const bound = server.address().port;   // differs from `port` when 0 was asked for
+    const base = `http://localhost:${bound}`;
     if (focus) {
       process.stdout.write(`floor: ${base}/f/${encodeURIComponent(focus)}/  (feature: ${focus}, live)\n`);
       process.stdout.write(`home:  ${base}/  (every feature and bug in this workspace)\n`);
     } else {
       process.stdout.write(`floor: ${base}/  (${floors.size} feature${floors.size === 1 ? "" : "s"}, live — each opens its own floor)\n`);
     }
-    if (!host) process.stdout.write("note:  listening on every network interface; pass --host 127.0.0.1 to keep it local\n");
+    if (!LOOPBACK.has(bindHost)) {
+      process.stdout.write(`note:  listening on ${bindHost} — anyone who can reach this machine can read this floor, and there is no login\n`);
+    }
   };
-  if (host) server.listen(port, host, onListening);
-  else server.listen(port, onListening);
+  server.listen(port, bindHost, onListening);
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") fail(`port ${port} is in use — pass --port <n>`);
     fail(err.message);
@@ -2419,9 +2424,9 @@ if (args.help) {
                      it, the home screen listing every feature and bug, each
                      opening its own floor. Either way both are served.
   --port <n>         port for --serve (default 4317)
-  --host <addr>      address for --serve to listen on. Default: every interface
-                     (reachable from a phone on the same network). Use 127.0.0.1
-                     to serve this machine only.
+  --host <addr>      address for --serve to listen on (default 127.0.0.1, this machine
+                     only). Pass 0.0.0.0 to reach the floor from a phone on the same
+                     network; there is no login, so only do that on a network you trust.
   --root <dir>       project root containing .sdlc (default: cwd)
   --json             print the built state to stdout instead of writing files
 `);

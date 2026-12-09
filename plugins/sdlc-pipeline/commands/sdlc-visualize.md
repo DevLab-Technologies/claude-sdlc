@@ -54,9 +54,9 @@ tool when a specific feature was asked for; run it **without `--feature`** and o
 prints when the human wants the overview or did not name one — a workspace with several features
 is no longer a reason to ask which, the home screen is the answer.
 
-The server listens on every network interface by default, so a phone on the same network can open
-the floor. Pass `--host 127.0.0.1` to keep it on this machine only — the floor shows feature titles,
-tasks and open questions, which is worth keeping off a shared network.
+The server listens on `127.0.0.1` by default: the floor shows feature titles, tasks and open
+questions and has no login, so it stays on this machine. To open it from a phone on the same network,
+pass `--host 0.0.0.0` — on a network you trust.
 
 The server watches every feature's `history/events.jsonl`, `state.json`, workplan, task records,
 `bus/` and `00-intake/questions.md`, plus the registry and the features directory, and pushes every

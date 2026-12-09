@@ -197,21 +197,44 @@ test("--host needs a value", () => {
   assert.match(r.stderr, /--host needs an address/);
 });
 
-test("--host 127.0.0.1 serves the home screen on loopback only", async () => {
-  const root = workspace([start(0, "sdlc-intake", "00-intake"), done(5, "sdlc-intake", "00-intake")]);
-  const port = 20000 + Math.floor(Math.random() * 20000);
+/**
+ * Start --serve on an OS-assigned port (--port 0) and read the port it actually
+ * bound from its own announcement, so parallel test files can never collide.
+ */
+async function serveOnFreePort(root, extra = []) {
   const { spawn } = await import("node:child_process");
-  const child = spawn(process.execPath, [SCRIPT, "--root", root, "--serve", "--host", "127.0.0.1", "--port", String(port)]);
+  const child = spawn(process.execPath, [SCRIPT, "--root", root, "--serve", "--port", "0", ...extra]);
+  let out = "";
+  child.stdout.on("data", (b) => { out += b; });
+  for (let i = 0; i < 100 && !/floor: http:\/\/localhost:\d+/.test(out); i++) {
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  const m = /floor: http:\/\/localhost:(\d+)/.exec(out);
+  if (!m) { child.kill(); assert.fail(`server did not announce itself: ${out}`); }
+  return { child, port: Number(m[1]), output: () => out };
+}
+
+const oneFeature = () => workspace([start(0, "sdlc-intake", "00-intake"), done(5, "sdlc-intake", "00-intake")]);
+
+test("--serve listens on loopback by default, with no network warning", async () => {
+  const { child, port, output } = await serveOnFreePort(oneFeature());
   try {
-    let out = "";
-    child.stdout.on("data", (b) => { out += b; });
-    for (let i = 0; i < 100 && !out.includes("floor:"); i++) await new Promise((r) => setTimeout(r, 50));
-    assert.match(out, /floor: /, "server did not announce itself");
-    assert.doesNotMatch(out, /every network interface/, "an explicit --host must not print the all-interfaces note");
+    assert.doesNotMatch(output(), /anyone who can reach/);
     const res = await fetch(`http://127.0.0.1:${port}/home.json`);
     assert.equal(res.status, 200);
     const home = await res.json();
     assert.ok(home.features.some((f) => f.slug === "demo"));
+  } finally {
+    child.kill();
+  }
+});
+
+test("--host 0.0.0.0 is accepted and says plainly that the floor has no login", async () => {
+  const { child, port, output } = await serveOnFreePort(oneFeature(), ["--host", "0.0.0.0"]);
+  try {
+    assert.match(output(), /note:\s+listening on 0\.0\.0\.0.*no login/);
+    const res = await fetch(`http://127.0.0.1:${port}/home.json`);
+    assert.equal(res.status, 200);
   } finally {
     child.kill();
   }

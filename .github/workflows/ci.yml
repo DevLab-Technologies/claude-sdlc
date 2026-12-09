@@ -24,4 +24,4 @@ jobs:
       # held in build-floor.mjs / pipeline-floor.html / agents, retired names.
       - run: node scripts/validate.mjs
       # Behaviour: build-floor.mjs driven over fixture workspaces.
-      - run: node --test
+      - run: npm test
