@@ -48,6 +48,47 @@ that section when it re-runs.
 **If the build or type check fails, stop and say so.** Nobody reviews code that does not compile,
 and this is the only thing the fan-out waits on.
 
+**Scanners.** If `.sdlc/project-conventions.md` has a `## Scanners` table, you may run each listed
+tool **once**, here, so the lens reads one result instead of racing the same tool. Three conditions,
+checked in this order — when one fails, record `not run: <reason>` and go no further:
+
+1. **Review phase only.** Not when you were launched as the implementation join (below): the tree is
+   deliberately incomplete then, and the review phase's own stage 1 will run them. Scanning twice
+   pays double and the first report describes code nobody intends to ship.
+2. **Only when `sdlc-review-security` is in this cycle's fan-out** (protocol section 8: never on
+   `trivial`, and on `small` only when the change touches security). A result nobody reads is worse
+   than no scan, because `## Scanner results` would read as coverage the gate never had. Record
+   `not run: no security lens on this track`.
+3. **After the build, never before it:** a tool pointed at code that does not compile reports on a
+   state nobody will ship.
+
+The command comes from a committed project file, so check it before you run it:
+
+- **Its first word must be one of `semgrep`, `gitleaks` or `osv-scanner`** (a path ending in one of
+  those is fine). `/sdlc-init` records nothing else, so anything else was written by someone and is not
+  yours to execute: `not run: command is not a recognised scanner`.
+- **A `gitleaks` command must carry `--redact`.** Its report is written into this workspace, which is
+  committed; without the flag it copies the secret it found into git history. A recorded command that
+  lacks it — hand-written, or from an earlier `/sdlc-init` — is **not run**:
+  `not run: command lacks --redact`. Do not add the flag yourself and run it: the recorded command is
+  the project's, and a quiet correction hides that its conventions file is wrong.
+
+Then:
+
+- Run the recorded command verbatim, with its output going to
+  `08-review/cycle-<n>/scanners/<tool>.sarif` (`.json` where the tool has no SARIF). Stop any run
+  that passes its recorded time limit and record `timed out` — a slow scanner must not hold up the
+  fan-out, and an unfinished report is not a clean one.
+- A scanner that fails to start, times out, is `disabled` or was refused above is **not** a build
+  failure and never fails the gate on its own. What it costs is coverage, and the sign-off says so.
+- Add `## Scanner results` to `verification.md`: per tool its version, the command, the exit code,
+  the number of results by level, and the path of its output — or `not run: <reason>`. Counts and
+  paths only. Do not paste findings in; the security lens reads the files, and a finding copied here
+  is a second place for it to go stale.
+- You do not judge the results. A scanner hit is evidence for the security lens, not a verdict from
+  you; that is also why they run only when that lens does.
+- Replace this section on a re-run, like the rest of the stage. Mark the old one `stale: <ts>`.
+
 You may be called for this stage earlier than the review phase — as the join of a parallel
 implementation group, whose members verified only their own files (protocol section 9b). It is the
 same run either way, against the same tree, so write the same file; the caller carries it into the

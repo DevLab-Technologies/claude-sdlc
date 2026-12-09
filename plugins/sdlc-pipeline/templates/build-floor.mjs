@@ -278,6 +278,11 @@ function parseArgs(argv) {
       if (!Number.isInteger(n) || n < 0 || n > 65535) fail(`--port needs an integer 0-65535, got '${raw ?? ""}'`);
       out.port = n;
     }
+    else if (a === "--host") {
+      const h = argv[++i];
+      if (!h || h.startsWith("-")) fail("--host needs an address, e.g. 127.0.0.1 or 0.0.0.0");
+      out.host = h;
+    }
     else if (a === "--root") out.root = path.resolve(argv[++i]);
     else if (a === "--json") out.json = true;
     else if (a === "--help" || a === "-h") out.help = true;
@@ -2226,7 +2231,9 @@ function attachSse(req, res, first, sessions) {
 // watcher poll window, so a move-aside-and-back rewrite is never seen as a removal.
 const MISSING_GRACE_MS = 2000;
 
-function serve(root, focus, port) {
+const LOOPBACK = new Set(["127.0.0.1", "::1", "localhost"]);
+
+function serve(root, focus, port, host) {
   const tplFloor = path.join(HERE, "pipeline-floor.html");
   const tplHome = path.join(HERE, "pipeline-home.html");
   const featuresDir = path.join(root, ".sdlc", "features");
@@ -2379,15 +2386,24 @@ function serve(root, focus, port) {
     notFound(res);
   });
 
-  server.listen(port, () => {
-    const base = `http://localhost:${port}`;
+  // Loopback unless told otherwise. The floor shows feature titles, tasks and
+  // open questions and has no authentication in front of it, so reaching it from
+  // another device is a decision, not a default: pass --host 0.0.0.0 for a phone.
+  const bindHost = host || "127.0.0.1";
+  const onListening = () => {
+    const bound = server.address().port;   // differs from `port` when 0 was asked for
+    const base = `http://localhost:${bound}`;
     if (focus) {
       process.stdout.write(`floor: ${base}/f/${encodeURIComponent(focus)}/  (feature: ${focus}, live)\n`);
       process.stdout.write(`home:  ${base}/  (every feature and bug in this workspace)\n`);
     } else {
       process.stdout.write(`floor: ${base}/  (${floors.size} feature${floors.size === 1 ? "" : "s"}, live — each opens its own floor)\n`);
     }
-  });
+    if (!LOOPBACK.has(bindHost)) {
+      process.stdout.write(`note:  listening on ${bindHost} — anyone who can reach this machine can read this floor, and there is no login\n`);
+    }
+  };
+  server.listen(port, bindHost, onListening);
   server.on("error", (err) => {
     if (err.code === "EADDRINUSE") fail(`port ${port} is in use — pass --port <n>`);
     fail(err.message);
@@ -2408,6 +2424,9 @@ if (args.help) {
                      it, the home screen listing every feature and bug, each
                      opening its own floor. Either way both are served.
   --port <n>         port for --serve (default 4317)
+  --host <addr>      address for --serve to listen on (default 127.0.0.1, this machine
+                     only). Pass 0.0.0.0 to reach the floor from a phone on the same
+                     network; there is no login, so only do that on a network you trust.
   --root <dir>       project root containing .sdlc (default: cwd)
   --json             print the built state to stdout instead of writing files
 `);
@@ -2418,7 +2437,7 @@ if (args.serve) {
   // Serving without --feature is the home screen, not an error: every feature
   // is listed and each opens its own floor. A given feature is validated inside
   // serve() and becomes the URL that gets printed.
-  serve(args.root, args.feature || null, args.port);
+  serve(args.root, args.feature || null, args.port, args.host);
 } else {
   const slug = resolveFeature(args.root, args.feature);
   const state = buildState(args.root, slug);
