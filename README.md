@@ -419,7 +419,18 @@ Issues and pull requests welcome. Two things make a change easy to accept:
 2. **Keep separation of duties intact.** Anything that lets one agent both produce and approve work
    needs a strong argument, because that is the property everything else rests on.
 
-Run `claude plugin validate ./plugins/sdlc-pipeline` before opening a PR.
+Before opening a PR, run both checks:
+
+```bash
+claude plugin validate ./plugins/sdlc-pipeline
+npm run check
+```
+
+`npm run check` needs only Node 18.17+ and no installs. It validates that the manifests, agent
+frontmatter, protocol sections and the Pipeline Floor's roster agree with each other, then runs the
+floor builder against fixture workspaces. Adding an agent means adding its desk to
+`build-floor.mjs` and `pipeline-floor.html`, or listing it in `NO_DESK` in
+`scripts/validate.mjs` if it deliberately has none; the check fails until one of those is done.
 
 ## License
 
