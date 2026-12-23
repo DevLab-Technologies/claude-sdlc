@@ -8,10 +8,24 @@ escalates to a human with options instead of pretending to be done.
 It is a Claude Code plugin. The interesting part is not that it has many agents — it is the rules
 that keep them honest with each other.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/journey-dark.svg">
+    <img src="docs/diagrams/journey-light.svg" alt="The journey of one feature: intake, research in three lenses, product, design, architecture and test plan, a build cycle that repeats until every gate passes, then the release gate. A spent budget escalates to a human." width="880">
+  </picture>
+</p>
+
 ## Why it is built this way
 
 Most multi-agent setups fail the same way: an agent does work, declares it good, and nobody
 independent ever checks. This pipeline is mostly a set of constraints against that.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/duties-dark.svg">
+    <img src="docs/diagrams/duties-light.svg" alt="Four producers each paired with an independent checker, with the release gate auditing every sign-off last." width="880">
+  </picture>
+</p>
 
 - **Nobody signs off on their own work.** Fix authority is bounded — a reviewer may fix a typo,
   never a logic defect, because an agent that fixes a defect becomes its author and no
@@ -102,6 +116,13 @@ is short by design, since every agent carries it on every turn; the heavier numb
 parallel safety, the test plan, tracks and models, multi-repo — sit beside it in `sections/` and are
 loaded only by the agents whose definitions name them.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/bus-dark.svg">
+    <img src="docs/diagrams/bus-light.svg" alt="Agents never talk to each other: they write state.json, an append-only events log, phase artifacts and issues into the feature workspace, which people and tools read." width="880">
+  </picture>
+</p>
+
 **Interruption is expected, not exceptional.** Every agent brackets its run in the event log and
 marks its artifacts `status: partial` until a final write flips them to `complete`, and `state.json`
 is always written last. So a killed session leaves an unambiguous trace: an unpaired `phase_start`
@@ -116,6 +137,13 @@ together or the feature's `budget` runs out, at which point it writes an escalat
 instead of spinning. The budget comes from the track and is checked at every phase boundary:
 `cycles`, `runs`, and `tokens`. **Runs is the ceiling that binds** — an agent run costs roughly
 200k tokens whatever it was launched for, and the largest cycle is cycle 1.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/cycle-dark.svg">
+    <img src="docs/diagrams/cycle-light.svg" alt="One cycle of the build loop: implement, verify once, review lenses in parallel, functional and UI QA, then the release gate. Findings are triaged by cause; an unproven cause goes to the debugger first." width="880">
+  </picture>
+</p>
 
 Work runs in parallel wherever it is genuinely independent, and the pipeline is checked periodically
 for places that claimed to parallelize but didn't:
@@ -227,6 +255,13 @@ Design rationale in [ADR-0002](docs/adr/0002-shared-spec-workspace-for-multi-rep
 
 The pipeline is expensive by design — it buys independent verification, and independence costs a
 second opinion. It should only cost that when the change warrants it.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/cost-dark.svg">
+    <img src="docs/diagrams/cost-light.svg" alt="Run ceilings per track: trivial 12 runs, small 35, standard 75, large 140, priced at about 200k tokens per run." width="880">
+  </picture>
+</p>
 
 **It scales to the change.** The orchestrator picks a track and records it:
 

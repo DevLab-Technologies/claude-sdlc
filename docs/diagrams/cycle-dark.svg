@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="880" height="560" role="img" aria-labelledby="t d">
+<title id="t">One cycle of the build loop</title>
+<desc id="d">The implementer builds. The review lead verifies once, then five lenses review in parallel, then functional QA and UI QA run in order. Findings go to triage: a visible cause goes straight to the implementer, an unproven one goes to the debugger first. The release gate either ships, opens another cycle, or escalates to a human when the budget is spent.</desc>
+<defs><marker id="m-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#bfc0c0"/></marker><marker id="m-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f08a59"/></marker><marker id="m-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#739fdf"/></marker></defs>
+<rect width="880" height="560" fill="#2d3142"/>
+
+<path d="M162 140 L202 140" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M334 140 L374 140" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M506 140 L546 140" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M678 140 L718 140" fill="none" stroke="#f08a59" stroke-width="1.4" marker-end="url(#m-accent)"/>
+<path d="M414 184 L414 272" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M638 184 L638 272" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M374 308 L120 308 Q112 308 112 300 L112 184" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M526 344 L526 408" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M422 444 L68 444 Q60 444 60 436 L60 184" fill="none" stroke="#bfc0c0" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M784 96 L784 68 Q784 60 776 60 L104 60 Q96 60 96 68 L96 96" fill="none" stroke="#f08a59" stroke-width="1.4" marker-end="url(#m-accent)"/>
+<path d="M784 184 L784 272" fill="none" stroke="#bfc0c0" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#m-main)"/>
+<rect x="30" y="96" width="132" height="88" rx="6" fill="#2d3142"/>
+<rect x="30" y="96" width="132" height="88" rx="6" fill="#2d3142" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="96" y="116" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">Build</text>
+<text x="96" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Implement</text>
+<text x="96" y="154" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">one agent per task,</text>
+<text x="96" y="170" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">file-disjoint</text>
+<rect x="202" y="96" width="132" height="88" rx="6" fill="#2d3142"/>
+<rect x="202" y="96" width="132" height="88" rx="6" fill="#2d3142" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="268" y="116" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">Verify once</text>
+<text x="268" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Review lead</text>
+<text x="268" y="154" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">build, suite, smoke,</text>
+<text x="268" y="170" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">re-checks claims</text>
+<rect x="374" y="96" width="132" height="88" rx="6" fill="#2d3142"/>
+<rect x="374" y="96" width="132" height="88" rx="6" fill="#2d3142" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="440" y="116" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">In parallel</text>
+<text x="440" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Review lenses</text>
+<text x="440" y="154" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">five on standard,</text>
+<text x="440" y="170" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">fewer on small tracks</text>
+<rect x="546" y="96" width="132" height="88" rx="6" fill="#2d3142"/>
+<rect x="546" y="96" width="132" height="88" rx="6" fill="#2d3142" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="612" y="116" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">Then, in order</text>
+<text x="612" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">QA</text>
+<text x="612" y="154" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">functional first,</text>
+<text x="612" y="170" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">then the UI</text>
+<rect x="718" y="96" width="132" height="88" rx="6" fill="#2d3142"/>
+<rect x="718" y="96" width="132" height="88" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.6"/>
+<text x="784" y="116" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#f08a59" text-anchor="middle" letter-spacing="0.8">Decides</text>
+<text x="784" y="136" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Release gate</text>
+<text x="784" y="154" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">ship, another cycle,</text>
+<text x="784" y="170" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">or escalate</text>
+<rect x="374" y="272" width="304" height="72" rx="6" fill="#2d3142"/>
+<rect x="374" y="272" width="304" height="72" rx="6" fill="#2d3142" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="526" y="292" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">Triage</text>
+<text x="526" y="312" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Route by cause, not symptom</text>
+<text x="526" y="330" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">issues sharing a root cause are one fix</text>
+<rect x="422" y="408" width="208" height="72" rx="6" fill="#2d3142"/>
+<rect x="422" y="408" width="208" height="72" rx="6" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.6"/>
+<text x="526" y="428" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#f08a59" text-anchor="middle" letter-spacing="0.8">Cause unproven</text>
+<text x="526" y="448" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Debugger</text>
+<text x="526" y="466" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">proves it before anyone fixes it</text>
+<rect x="718" y="272" width="132" height="72" rx="6" fill="#2d3142"/>
+<rect x="718" y="272" width="132" height="72" rx="6" fill="none" stroke="#949eb2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="784" y="292" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.8">Budget spent</text>
+<text x="784" y="312" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="middle">Escalate</text>
+<text x="784" y="330" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="middle">options for a human</text>
+<rect x="426.6" y="220" width="62.8" height="16" rx="2" fill="#2d3142"/><text x="458" y="231.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">FINDINGS</text>
+<rect x="196.1" y="286" width="95.8" height="16" rx="2" fill="#2d3142"/><text x="244" y="297.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">CAUSE VISIBLE</text>
+<rect x="538.6" y="368" width="62.8" height="16" rx="2" fill="#2d3142"/><text x="570" y="379.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">UNPROVEN</text>
+<rect x="182.9" y="422" width="122.19999999999999" height="16" rx="2" fill="#2d3142"/><text x="244" y="433.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">ROOT CAUSE + TEST</text>
+<rect x="392.1" y="52" width="95.8" height="16" rx="2" fill="#2d3142"/><text x="440" y="63.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">ANOTHER CYCLE</text>
+<rect x="805.2" y="220" width="49.599999999999994" height="16" rx="2" fill="#2d3142"/><text x="830" y="231.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="middle" letter-spacing="0.6">BUDGET</text>
+<text x="30" y="520" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#bfc0c0" text-anchor="start" font-style="italic">An issue reopened twice cannot be fixed again without an investigation.</text>
+</svg>

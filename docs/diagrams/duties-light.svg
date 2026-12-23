@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 560" width="880" height="560" role="img" aria-labelledby="t d">
+<title id="t">Nobody signs off on their own work</title>
+<desc id="d">Four producers, each paired with an independent checker: product owner with critic and business analyst, UX designer with UX auditor, the QA test plan with architect and product owner, the implementer with four review lenses and QA. The release gate audits every sign-off last and alone.</desc>
+<defs><marker id="m-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#4f5d75"/></marker><marker id="m-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#bf4520"/></marker><marker id="m-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2e5aa8"/></marker></defs>
+<rect width="880" height="560" fill="#f5f5f5"/>
+
+<path d="M328 108 L456 108" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M328 192 L456 192" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M328 276 L456 276" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M328 360 L456 360" fill="none" stroke="#4f5d75" stroke-width="1.4" marker-end="url(#m-main)"/>
+<path d="M652 392 L652 440" fill="none" stroke="#bf4520" stroke-width="1.4" marker-end="url(#m-accent)"/>
+<rect x="32" y="76" width="296" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="76" width="296" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="180" y="96" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Product owner</text>
+<text x="180" y="114" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">PRD, stories, acceptance criteria</text>
+<rect x="456" y="76" width="392" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="76" width="392" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="652" y="96" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Product critic and business analyst</text>
+<text x="652" y="114" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">uncovered scenarios, unsupported claims</text>
+<rect x="32" y="160" width="296" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="160" width="296" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="180" y="180" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">UX designer</text>
+<text x="180" y="198" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">flows, screens, states</text>
+<rect x="456" y="160" width="392" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="160" width="392" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="652" y="180" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">UX auditor</text>
+<text x="652" y="198" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">usability and accessibility, before code</text>
+<rect x="32" y="244" width="296" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="244" width="296" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="180" y="264" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">QA, test plan</text>
+<text x="180" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">cases from acceptance criteria</text>
+<rect x="456" y="244" width="392" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="244" width="392" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="652" y="264" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Architect and product owner</text>
+<text x="652" y="282" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">missing failure modes, uncovered criteria</text>
+<rect x="32" y="328" width="296" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="328" width="296" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="180" y="348" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Implementer</text>
+<text x="180" y="366" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">code and the tests it owes</text>
+<rect x="456" y="328" width="392" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="456" y="328" width="392" height="64" rx="6" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2"/>
+<text x="652" y="348" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Review lenses, then QA</text>
+<text x="652" y="366" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">build verified once, every claim re-checked</text>
+<rect x="32" y="440" width="816" height="64" rx="6" fill="#f5f5f5"/>
+<rect x="32" y="440" width="816" height="64" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.6"/>
+<text x="440" y="460" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#bf4520" text-anchor="middle" letter-spacing="0.8">Last</text>
+<text x="440" y="480" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#2d3142" text-anchor="middle">Release gate: audits everyone else's sign-off</text>
+<text x="440" y="498" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#4f5d75" text-anchor="middle">rejects any that is stale or states no limits; only it declares ship-readiness</text>
+<text x="32" y="52" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="start" letter-spacing="1">PRODUCES</text>
+<text x="456" y="52" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="start" letter-spacing="1">INDEPENDENTLY CHECKED BY</text>
+<rect x="354" y="86" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="392" y="97.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="middle" letter-spacing="0.6">CHECKED BY</text>
+<rect x="354" y="170" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="392" y="181.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="middle" letter-spacing="0.6">CHECKED BY</text>
+<rect x="354" y="254" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="392" y="265.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="middle" letter-spacing="0.6">CHECKED BY</text>
+<rect x="354" y="338" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="392" y="349.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="middle" letter-spacing="0.6">CHECKED BY</text>
+<rect x="676" y="396" width="76" height="16" rx="2" fill="#f5f5f5"/><text x="714" y="407.5" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#5a6580" text-anchor="middle" letter-spacing="0.6">AUDITS ALL</text>
+<text x="32" y="536" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#4f5d75" text-anchor="start" font-style="italic">A reviewer may fix a typo, never a logic defect: whoever fixes it becomes its author.</text>
+</svg>
