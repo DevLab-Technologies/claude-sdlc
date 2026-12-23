@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 456" width="880" height="456" role="img" aria-labelledby="t d">
+<title id="t">What a feature may spend</title>
+<desc id="d">A bar chart of the run ceiling per track. Trivial 12 runs and 2.4M tokens, small 35 and 7M, standard 75 and 15M, large 140 and 28M. A run costs about 200k tokens, so the run count is the ceiling that binds.</desc>
+<defs><marker id="m-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#bfc0c0"/></marker><marker id="m-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f08a59"/></marker><marker id="m-link" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#739fdf"/></marker></defs>
+<rect width="880" height="456" fill="#2d3142"/>
+
+
+<text x="32" y="92" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="700" fill="#f5f5f5" text-anchor="start">trivial</text>
+<text x="32" y="110" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="start">copy, config, a constant</text>
+<rect x="232" y="76" width="32" height="40" rx="4" fill="#393e53" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="278" y="93" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="start">12 runs · 2.4M tokens</text>
+<text x="278" y="109" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="400" fill="#bfc0c0" text-anchor="start">1 cycle · 1 task in the workplan</text>
+<text x="32" y="156" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="700" fill="#f5f5f5" text-anchor="start">small</text>
+<text x="32" y="174" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="start">one contained change</text>
+<rect x="232" y="140" width="100" height="40" rx="4" fill="#393e53" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="346" y="157" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="start">35 runs · 7M tokens</text>
+<text x="346" y="173" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="400" fill="#bfc0c0" text-anchor="start">2 cycles · 3 tasks in the workplan</text>
+<text x="32" y="220" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="700" fill="#f5f5f5" text-anchor="start">standard</text>
+<text x="32" y="238" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="start">a normal feature</text>
+<rect x="232" y="204" width="212" height="40" rx="4" fill="rgba(240,138,89,0.10)" stroke="#f08a59" stroke-width="1.6"/>
+<text x="458" y="221" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f08a59" text-anchor="start">75 runs · 15M tokens</text>
+<text x="458" y="237" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="400" fill="#bfc0c0" text-anchor="start">3 cycles · 8 tasks in the workplan</text>
+<text x="32" y="284" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="15" font-weight="700" fill="#f5f5f5" text-anchor="start">large</text>
+<text x="32" y="302" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="12" font-weight="400" fill="#bfc0c0" text-anchor="start">new subsystem, migration, auth</text>
+<rect x="232" y="268" width="392" height="40" rx="4" fill="#393e53" stroke="#bfc0c0" stroke-width="1.2"/>
+<text x="638" y="285" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" font-weight="700" fill="#f5f5f5" text-anchor="start">140 runs · 28M tokens</text>
+<text x="638" y="301" font-family='-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif' font-size="11" font-weight="400" fill="#bfc0c0" text-anchor="start">5 cycles · 15 tasks in the workplan</text>
+<text x="32" y="52" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="start" letter-spacing="1">TRACK</text>
+<text x="232" y="52" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace' font-size="10" font-weight="600" fill="#949eb2" text-anchor="start" letter-spacing="1">RUN CEILING (budget.runs), AND THE TOKENS IT IS PRICED AT</text>
+<text x="32" y="356" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#bfc0c0" text-anchor="start" font-style="italic">One agent run costs about 200k tokens, whatever launched it. That is why</text>
+<text x="32" y="373" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#bfc0c0" text-anchor="start" font-style="italic">the ceiling counts runs: a cycle count never stopped the largest cycle, the first.</text>
+<text x="32" y="408" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#bfc0c0" text-anchor="start" font-style="italic">A change that defines or alters an authorization check, a payment path, a migration or personal-data handling</text>
+<text x="32" y="425" font-family='Georgia, "Times New Roman", serif' font-size="13" font-weight="400" fill="#bfc0c0" text-anchor="start" font-style="italic">is standard at minimum, whatever the size of the diff.</text>
+</svg>
